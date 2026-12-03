@@ -138,6 +138,7 @@
     directionLabel: (dir) => (dir === 'return' ? 'Return' : 'One-way'),
     names: {
       bookingFee: (airport) => `Transfer Booking Fee — ${airport}`,
+      shuttleDepartures: (t) => `Saturday departures: ${t.toResort} to Cervinia, ${t.fromResort} from Cervinia`,
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Airport Transfer — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pax)`,
       equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
       pass: (tier, days, free) => `Ski Lift Pass — ${tier}, ${days}${free ? ' — Free (with adult pass)' : ''}`,
@@ -208,6 +209,7 @@
     directionLabel: (dir) => (dir === 'return' ? 'andata e ritorno' : 'solo andata'),
     names: {
       bookingFee: (airport) => `Quota di prenotazione transfer — ${airport}`,
+      shuttleDepartures: (t) => `Partenze del sabato: ${t.toResort} per Cervinia, ${t.fromResort} da Cervinia`,
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Transfer aeroportuale — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pers.)`,
       equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
       pass: (tier, days, free) => `Skipass — ${tier}, ${days}${free ? ' — gratis con skipass adulto' : ''}`,
@@ -267,5 +269,12 @@
 
   const packs = { en, it };
   const get = (code) => packs[code] || en;
-  return { packs, get, en, it, IT_DATA };
+  // Saturday shared-shuttle departure times by airport (24-hour clock). Used by
+  // the shop page and by the server when it writes the quote lines.
+  const SHARED_SHUTTLE_TIMES = {
+    'Milan Malpensa Airport': { toResort: '12:00', fromResort: '07:00' },
+    'Turin Caselle Airport': { toResort: '12:30', fromResort: '07:30' }
+  };
+
+  return { packs, get, en, it, IT_DATA, SHARED_SHUTTLE_TIMES };
 });

@@ -60,7 +60,10 @@ function priceTransfer(pricing, id, clientName, L) {
     suffix = ` — ${cleanText(clientName.slice(prefix.length + 3), MAX_SUFFIX)}`;
     return true;
   });
-  return { unitPrice, name: (P) => prefixFor(P) + suffix };
+  // Shared shuttles run at fixed times, so the quote states them.
+  const times = type === 'shared' ? I18N.SHARED_SHUTTLE_TIMES[airport] : null;
+  const timesFor = (P) => (times ? ` — ${P.names.shuttleDepartures(times)}` : '');
+  return { unitPrice, name: (P) => prefixFor(P) + timesFor(P) + suffix };
 }
 
 // ---------- equipment ----------

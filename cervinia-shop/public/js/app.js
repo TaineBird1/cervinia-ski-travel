@@ -125,11 +125,8 @@
   // (1-2 pax / 3-8 pax). "Guests" selects which price applies rather than
   // multiplying a per-person rate.
   const TRANSFER_BOOKING_FEE = 16;
-  // Saturday shared-shuttle departure times, by airport (24-hour clock).
-  const SHARED_SHUTTLE_TIMES = {
-    'Milan Malpensa Airport': { toResort: '12:00', fromResort: '07:00' },
-    'Turin Caselle Airport': { toResort: '12:30', fromResort: '07:30' }
-  };
+  // Saturday shared-shuttle departure times, by airport (shared with the server).
+  const SHARED_SHUTTLE_TIMES = window.CTS_I18N.SHARED_SHUTTLE_TIMES;
   const PASS_KEY_CARD_FEE = 2;
 
   function initTransfers() {
