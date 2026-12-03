@@ -125,6 +125,11 @@
   // (1-2 pax / 3-8 pax). "Guests" selects which price applies rather than
   // multiplying a per-person rate.
   const TRANSFER_BOOKING_FEE = 16;
+  // Saturday shared-shuttle departure times, by airport (24-hour clock).
+  const SHARED_SHUTTLE_TIMES = {
+    'Milan Malpensa Airport': { toResort: '12:00', fromResort: '07:00' },
+    'Turin Caselle Airport': { toResort: '12:30', fromResort: '07:30' }
+  };
   const PASS_KEY_CARD_FEE = 2;
 
   function initTransfers() {
@@ -263,6 +268,23 @@
       note.style.display = 'none';
     }
     timeNote.textContent = opt && opt.travelTime ? U.travelTime(opt.travelTime.replace('h', 'h ')) : '';
+
+    // Fixed departure times for the Saturday shared shuttles (24-hour clock).
+    const timesEl = document.getElementById('transferShuttleTimes');
+    const times = state.transfer.type === 'shared' && opt ? SHARED_SHUTTLE_TIMES[opt.airport] : null;
+    timesEl.textContent = '';
+    if (times) {
+      const title = document.createElement('span');
+      title.className = 'st-title';
+      title.textContent = U.shuttleTimesTitle;
+      const toRow = document.createElement('span');
+      toRow.className = 'st-row';
+      toRow.textContent = U.shuttleToResort(d(opt.airport), times.toResort);
+      const fromRow = document.createElement('span');
+      fromRow.className = 'st-row';
+      fromRow.textContent = U.shuttleFromResort(d(opt.airport), times.fromResort);
+      timesEl.append(title, toRow, fromRow);
+    }
   }
 
   // ---------- Equipment ----------
