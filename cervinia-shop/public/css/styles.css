@@ -344,6 +344,7 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
   gap:8px; padding:15px 28px; border-radius:999px; border:2px solid transparent; transition:all .2s ease; cursor:pointer;
 }
 #transfers .tx-btn--wide{width:100%;}
+#transfers a.tx-btn{text-decoration:none;}
 #transfers .tx-btn--accent{background:var(--tx-grad); color:#fff; box-shadow:0 12px 28px -10px rgba(184,54,90,.6);}
 #transfers .tx-btn--accent:hover:not(:disabled){box-shadow:0 16px 36px -10px rgba(184,54,90,.75); transform:translateY(-2px);}
 #transfers .tx-btn--ghost{background:#fff; color:var(--tx-navy); border-color:var(--tx-line);}

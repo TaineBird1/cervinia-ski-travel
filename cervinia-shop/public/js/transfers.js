@@ -313,6 +313,18 @@
     return b;
   }
 
+  const PARTNER_URL = 'https://www.skiholidaytransfers.com/reservation';
+
+  function partnerLink(label) {
+    const a = el('a', 'tx-btn tx-btn--ghost tx-btn--wide', label);
+    a.href = PARTNER_URL;
+    a.target = '_blank';
+    a.rel = 'noopener sponsored';
+    a.dataset.track = 'transfers';
+    a.dataset.from = 'shop-private';
+    return a;
+  }
+
   function renderResults() {
     const box = els.results;
     box.textContent = '';
@@ -381,9 +393,11 @@
     priv.append(el('span', 'tx-kicker', T.privateSub));
     if (best === 'private') priv.append(el('span', 'tx-best', T.bestValue));
     priv.append(el('h4', 'tx-card-name', T.privateName), el('p', 'tx-card-sub', T.privateText));
-    if (privateTotal != null) {
-      priv.append(priceBlock(privateTotal, transferPrice('private')), chooseButton('private', T.choosePrivate, false));
-    }
+    if (privateTotal != null) priv.append(priceBlock(privateTotal, transferPrice('private')));
+    // Private transfers are booked with our partner, so this is a plain link
+    // out: no dates or form needed first. Clicks are counted by the page-wide
+    // partner-link counter (data-track).
+    priv.append(el('p', 'tx-card-note', T.privatePartner), partnerLink(T.choosePrivate));
 
     grid.append(shared, priv);
     box.append(grid);
