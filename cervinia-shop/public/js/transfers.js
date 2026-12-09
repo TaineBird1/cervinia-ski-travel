@@ -333,16 +333,14 @@
 
     const status = sharedStatus();
     const sharedTotal = totalPrice('shared');
-    const privateTotal = totalPrice('private');
-    let best = null;
-    if (status.ok && sharedTotal != null && privateTotal != null && sharedTotal !== privateTotal) best = sharedTotal < privateTotal ? 'shared' : 'private';
-
+    // The private transfer is booked with our partner, so no private price is
+    // shown here and there is nothing to compare the shared price against
+    // (no "best value" tags).
     const grid = el('div', 'tx-cards');
 
     // Shared shuttle: the featured card
     const shared = el('article', `tx-card tx-card--shared${S.choice === 'shared' ? ' is-selected' : ''}${status.ok ? '' : ' tx-card--off'}`);
     shared.append(el('span', 'tx-kicker', T.spotBadge));
-    if (best === 'shared') shared.append(el('span', 'tx-best', T.bestValue));
     shared.append(el('h4', 'tx-card-name', T.sharedName), el('p', 'tx-card-sub', T.sharedSub));
     const t = ctx.times[S.airport];
     if (status.reason === 'airport') {
@@ -391,9 +389,7 @@
     // Private transfer
     const priv = el('article', `tx-card${S.choice === 'private' ? ' is-selected' : ''}`);
     priv.append(el('span', 'tx-kicker', T.privateSub));
-    if (best === 'private') priv.append(el('span', 'tx-best', T.bestValue));
     priv.append(el('h4', 'tx-card-name', T.privateName), el('p', 'tx-card-sub', T.privateText));
-    if (privateTotal != null) priv.append(priceBlock(privateTotal, transferPrice('private')));
     // Private transfers are booked with our partner, so this is a plain link
     // out: no dates or form needed first. Clicks are counted by the page-wide
     // partner-link counter (data-track).
