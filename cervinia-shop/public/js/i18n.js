@@ -124,6 +124,9 @@
     new Date(`${dateStr}T00:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const monthFmt = (locale) => (monthStr) =>
     cap(new Date(`${monthStr}T00:00:00Z`).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  // "Sat 16 Jan 2027": a date with its weekday, for travel dates.
+  const dayFmt = (locale) => (dateStr) =>
+    new Date(`${dateStr}T00:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
   // ---------- English (the base language: reproduces the original wording exactly) ----------
   const en = {
@@ -131,14 +134,32 @@
     money: (n) => Number(n).toFixed(2),
     d: (s) => s,
     fmtDate: dateFmt('en-GB'),
+    fmtDay: dayFmt('en-GB'),
     monthLabel: monthFmt('en-GB'),
     days: (n) => `${n} day${n === 1 ? '' : 's'}`,
     nights: (n) => `${n} night${n === 1 ? '' : 's'}`,
-    typeLabel: (type) => (type === 'shared' ? 'Shared Shuttle' : 'Scheduled Transfer'),
+    typeLabel: (type) => (type === 'shared' ? 'Shared Shuttle' : 'Private Transfer'),
     directionLabel: (dir) => (dir === 'return' ? 'Return' : 'One-way'),
     names: {
       bookingFee: (airport) => `Transfer Booking Fee — ${airport}`,
       shuttleDepartures: (t) => `Saturday departures: ${t.toResort} to Cervinia, ${t.fromResort} from Cervinia`,
+      // The travel details a customer gives for a transfer, as one line of the quote.
+      transferDetails: (t, fmtDay) => {
+        const leg = (label, date, flight, time, timeWord) => {
+          const bits = [fmtDay(date)];
+          if (flight) bits.push(`flight ${flight}`);
+          if (time) bits.push(`${timeWord} ${time}`);
+          return `${label}: ${bits.join(', ')}`;
+        };
+        const parts = [];
+        if (t.arrivalDate) parts.push(leg('Arrival', t.arrivalDate, t.arrivalFlight, t.arrivalTime, 'lands at'));
+        if (t.returnDate) parts.push(leg('Return', t.returnDate, t.returnFlight, t.returnTime, 'departs at'));
+        if (t.address) parts.push(`Staying at: ${t.address}`);
+        if (t.contact) parts.push(`Contact: ${t.contact}`);
+        if (t.luggagePax) parts.push(`${t.luggagePax} pax w/ luggage`);
+        if (t.equipmentPax) parts.push(`${t.equipmentPax} pax w/ ski/board equipment`);
+        return parts.join(' — ');
+      },
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Airport Transfer — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pax)`,
       equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
       pass: (tier, days, free) => `Ski Lift Pass — ${tier}, ${days}${free ? ' — Free (with adult pass)' : ''}`,
@@ -158,9 +179,58 @@
       paxLuggage: (n) => `${n} pax w/ luggage`,
       paxEquip: (n) => `${n} pax w/ ski/board equipment`,
       travelTime: (t) => `Travel time: approx. ${t}`,
-      shuttleTimesTitle: 'Shared shuttle times (Saturdays)',
-      shuttleToResort: (airport, time) => `${airport} → Cervinia: ${time}`,
-      shuttleFromResort: (airport, time) => `Cervinia → ${airport}: ${time}`,
+      // ----- Airport transfers (public/js/transfers.js) -----
+      tx: {
+        spotBadge: 'Saturday shared shuttle',
+        spotTitle: 'Fixed times, shared with other guests.',
+        spotText: 'A set Saturday departure from Milan Malpensa and Turin Caselle, and back to the airport the same way.',
+        toResort: 'To Cervinia', fromResort: 'From Cervinia',
+        spotCta: 'See shuttle prices',
+        journey: 'Journey', oneway: 'One-way', return: 'Return',
+        airport: 'Airport', shuttleFlag: 'Shuttle',
+        guests: 'Guests',
+        moreGuests: 'More than 8 guests? Message us on WhatsApp',
+        moreGuestsMsg: "Hello! I'd like a transfer for more than 8 guests.",
+        arrivalDate: 'Arrival date', returnDate: 'Return date',
+        datesHint: 'Add your dates to check the shared shuttle runs, and to book.',
+        travelTime: (t) => `About ${t} to Cervinia`,
+        resultsTitle: 'Your transfer price',
+        summary: (airport, dir, guests) => `${airport} ⇄ Cervinia · ${dir} · ${guests} ${guests === 1 ? 'guest' : 'guests'}`,
+        allIn: (guests) => `All-in price for your group of ${guests}`,
+        breakdown: (transfer, fee) => `${transfer} transfer + ${fee} booking fee`,
+        euroNote: (eur) => `Quoted in euros: ${eur}`,
+        sharedName: 'Shared shuttle', sharedSub: 'Saturdays · fixed times',
+        privateName: 'Private transfer', privateSub: 'Any day · just your group',
+        privateText: 'A vehicle for your group only, booked for any day of your trip.',
+        bestValue: 'Best value for your group',
+        chooseShared: 'Choose shared shuttle', choosePrivate: 'Choose private transfer', selected: 'Selected ✓',
+        noSharedAirport: (airport) => `Shared shuttles don't run from ${airport}. They run on Saturdays from:`,
+        noSharedDate: (date) => `There's no shared shuttle on ${date} — they run on Saturdays.`,
+        useSaturday: (date) => `Use ${date}`,
+        timesLine: (airport, to, from) => `${airport} → Cervinia ${to} · Cervinia → ${airport} ${from}`,
+        detailsKicker: 'Last step', detailsTitle: 'Where do we meet you?',
+        change: 'Change',
+        tripLegend: 'Your trip', youLegend: 'Your details',
+        flightNo: 'Flight number', flightNoPh: 'e.g. BA 2589',
+        landsAt: 'Flight lands at', departsAt: 'Flight departs at',
+        sharedLeaves: (from, time) => `Your shuttle leaves ${from} at ${time}.`,
+        optional: 'optional',
+        staying: 'Where are you staying?', stayingPh: 'Flat / apartment name and address',
+        luggage: 'Passengers with luggage', equipment: 'Passengers with ski / snowboard equipment',
+        name: 'Your name', email: 'Email', mobile: 'Mobile (for the driver)',
+        total: 'Total',
+        request: 'Request booking', requesting: 'Sending your request…',
+        addTrip: 'Add to my trip', addTripLink: 'Or add it to my trip and keep shopping',
+        basketNote: (n) => `You already have ${n} ${n === 1 ? 'item' : 'items'} in your basket. Add this transfer to it and send everything in one enquiry.`,
+        noPayment: 'No payment now. We email your quote and confirm availability.',
+        agree: 'By sending this you agree to our <a href="/terms.html">Terms &amp; Conditions</a> and <a href="/privacy.html">Privacy Policy</a>.',
+        errArrival: 'Please choose your arrival date.',
+        errReturn: 'Please choose your return date (on or after your arrival).',
+        errSaturday: 'Shared shuttles only run on Saturdays — please choose a Saturday, or switch to a private transfer.',
+        errName: 'Please enter your name.',
+        errEmail: 'Please enter a valid email address.',
+        errMobile: 'Please enter a mobile number the driver can call.'
+      },
       free: 'Free',
       people: (n) => `${n} ${n === 1 ? 'person' : 'people'}`,
       morning: 'Morning', afternoon: 'Afternoon',
@@ -192,6 +262,7 @@
       needName: 'Please enter a name for the enquiry.',
       needEmail: 'Please enter a valid email address.',
       tooMany: 'Too many enquiries just now — please wait a while, or WhatsApp us directly.',
+      sharedSaturday: 'Shared shuttles only run on Saturdays — please choose a Saturday, or switch to a private transfer.',
       sendFailed: 'Could not send your enquiry. Please try again or WhatsApp us directly.'
     }
   };
@@ -202,6 +273,7 @@
     money: (n) => Number(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     d: (s) => IT_DATA[s] || s,
     fmtDate: dateFmt('it-IT'),
+    fmtDay: dayFmt('it-IT'),
     monthLabel: monthFmt('it-IT'),
     days: (n) => `${n} giorn${n === 1 ? 'o' : 'i'}`,
     nights: (n) => `${n} nott${n === 1 ? 'e' : 'i'}`,
@@ -210,6 +282,22 @@
     names: {
       bookingFee: (airport) => `Quota di prenotazione transfer — ${airport}`,
       shuttleDepartures: (t) => `Partenze del sabato: ${t.toResort} per Cervinia, ${t.fromResort} da Cervinia`,
+      transferDetails: (t, fmtDay) => {
+        const leg = (label, date, flight, time, timeWord) => {
+          const bits = [fmtDay(date)];
+          if (flight) bits.push(`volo ${flight}`);
+          if (time) bits.push(`${timeWord} ${time}`);
+          return `${label}: ${bits.join(', ')}`;
+        };
+        const parts = [];
+        if (t.arrivalDate) parts.push(leg('Arrivo', t.arrivalDate, t.arrivalFlight, t.arrivalTime, 'atterra alle'));
+        if (t.returnDate) parts.push(leg('Ritorno', t.returnDate, t.returnFlight, t.returnTime, 'decolla alle'));
+        if (t.address) parts.push(`Alloggio: ${t.address}`);
+        if (t.contact) parts.push(`Telefono: ${t.contact}`);
+        if (t.luggagePax) parts.push(`${t.luggagePax} pers. con bagagli`);
+        if (t.equipmentPax) parts.push(`${t.equipmentPax} pers. con attrezzatura da sci/snowboard`);
+        return parts.join(' — ');
+      },
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Transfer aeroportuale — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pers.)`,
       equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
       pass: (tier, days, free) => `Skipass — ${tier}, ${days}${free ? ' — gratis con skipass adulto' : ''}`,
@@ -229,9 +317,57 @@
       paxLuggage: (n) => `${n} pers. con bagagli`,
       paxEquip: (n) => `${n} pers. con attrezzatura da sci/snowboard`,
       travelTime: (t) => `Tempo di percorrenza: circa ${t}`,
-      shuttleTimesTitle: 'Orari della navetta condivisa (sabato)',
-      shuttleToResort: (airport, time) => `${airport} → Cervinia: ${time}`,
-      shuttleFromResort: (airport, time) => `Cervinia → ${airport}: ${time}`,
+      tx: {
+        spotBadge: 'Navetta condivisa del sabato',
+        spotTitle: 'Orari fissi, condivisa con altri ospiti.',
+        spotText: "Una partenza fissa ogni sabato da Milano Malpensa e Torino Caselle, e il ritorno in aeroporto allo stesso modo.",
+        toResort: 'Per Cervinia', fromResort: 'Da Cervinia',
+        spotCta: 'Vedi i prezzi della navetta',
+        journey: 'Tratta', oneway: 'Solo andata', return: 'Andata e ritorno',
+        airport: 'Aeroporto', shuttleFlag: 'Navetta',
+        guests: 'Persone',
+        moreGuests: 'Più di 8 persone? Scriveteci su WhatsApp',
+        moreGuestsMsg: 'Buongiorno! Vorrei un transfer per più di 8 persone.',
+        arrivalDate: "Data di arrivo", returnDate: 'Data di ritorno',
+        datesHint: 'Indicate le date per verificare che la navetta condivisa circoli e per prenotare.',
+        travelTime: (t) => `Circa ${t} fino a Cervinia`,
+        resultsTitle: 'Il prezzo del vostro transfer',
+        summary: (airport, dir, guests) => `${airport} ⇄ Cervinia · ${dir} · ${guests} ${guests === 1 ? 'persona' : 'persone'}`,
+        allIn: (guests) => `Prezzo tutto incluso per il vostro gruppo di ${guests}`,
+        breakdown: (transfer, fee) => `${transfer} di transfer + ${fee} di quota di prenotazione`,
+        euroNote: (eur) => `Preventivo in euro: ${eur}`,
+        sharedName: 'Navetta condivisa', sharedSub: 'Sabato · orari fissi',
+        privateName: 'Transfer privato', privateSub: 'Tutti i giorni · solo il vostro gruppo',
+        privateText: 'Un veicolo solo per il vostro gruppo, prenotato per qualsiasi giorno del vostro viaggio.',
+        bestValue: 'Più conveniente per il vostro gruppo',
+        chooseShared: 'Scegli la navetta condivisa', choosePrivate: 'Scegli il transfer privato', selected: 'Selezionato ✓',
+        noSharedAirport: (airport) => `Le navette condivise non partono da ${airport}. Circolano il sabato da:`,
+        noSharedDate: (date) => `Il ${date} non c'è la navetta condivisa: circola il sabato.`,
+        useSaturday: (date) => `Scegli ${date}`,
+        timesLine: (airport, to, from) => `${airport} → Cervinia ${to} · Cervinia → ${airport} ${from}`,
+        detailsKicker: 'Ultimo passaggio', detailsTitle: 'Dove ci incontriamo?',
+        change: 'Modifica',
+        tripLegend: 'Il vostro viaggio', youLegend: 'I vostri dati',
+        flightNo: 'Numero del volo', flightNoPh: 'es. BA 2589',
+        landsAt: 'Il volo atterra alle', departsAt: 'Il volo parte alle',
+        sharedLeaves: (from, time) => `La vostra navetta parte da ${from} alle ${time}.`,
+        optional: 'facoltativo',
+        staying: 'Dove alloggiate?', stayingPh: "Nome dell'appartamento e indirizzo",
+        luggage: 'Persone con bagagli', equipment: 'Persone con attrezzatura da sci / snowboard',
+        name: 'Il vostro nome', email: 'Email', mobile: 'Cellulare (per l’autista)',
+        total: 'Totale',
+        request: 'Richiedi la prenotazione', requesting: 'Invio della richiesta in corso…',
+        addTrip: 'Aggiungi al mio viaggio', addTripLink: 'Oppure aggiungilo al mio viaggio e continua',
+        basketNote: (n) => `Avete già ${n} ${n === 1 ? 'articolo' : 'articoli'} nel carrello. Aggiungete questo transfer e inviate tutto in un'unica richiesta.`,
+        noPayment: 'Nessun pagamento ora. Vi inviamo il preventivo via email e confermiamo la disponibilità.',
+        agree: 'Inviando questa richiesta accettate i nostri <a href="/terms.html">Termini e Condizioni</a> e l’<a href="/privacy.html">Informativa sulla privacy</a>.',
+        errArrival: 'Scegliete la data di arrivo.',
+        errReturn: 'Scegliete la data di ritorno (uguale o successiva all’arrivo).',
+        errSaturday: 'Le navette condivise circolano solo il sabato: scegliete un sabato oppure un transfer privato.',
+        errName: 'Inserite il vostro nome.',
+        errEmail: 'Inserite un indirizzo email valido.',
+        errMobile: 'Inserite un numero di cellulare a cui l’autista possa telefonare.'
+      },
       free: 'Gratis',
       people: (n) => `${n} ${n === 1 ? 'persona' : 'persone'}`,
       morning: 'Mattina', afternoon: 'Pomeriggio',
@@ -263,6 +399,7 @@
       needName: 'Inserite un nome per la richiesta.',
       needEmail: 'Inserite un indirizzo email valido.',
       tooMany: 'Troppe richieste in questo momento: attendete qualche minuto oppure scriveteci direttamente su WhatsApp.',
+      sharedSaturday: 'Le navette condivise circolano solo il sabato: scegliete un sabato oppure un transfer privato.',
       sendFailed: 'Impossibile inviare la richiesta. Riprovate oppure scriveteci direttamente su WhatsApp.'
     }
   };

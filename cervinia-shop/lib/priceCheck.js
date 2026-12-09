@@ -31,17 +31,64 @@ function cleanText(value, max) {
 }
 
 // ---------- transfers ----------
-function priceTransfer(pricing, id, clientName, L) {
-  const feeMatch = id.match(/^transfer-(shared|private)-(.+)-(\d+)-([a-z-]+)-fee$/);
-  const match = feeMatch || id.match(/^transfer-(shared|private)-(.+)-(\d+)-([a-z-]+)$/);
-  if (!match) return null;
-  const [, type, airport, guestsStr, direction] = match;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// A YYYY-MM-DD string that is a real calendar date, or ''.
+function cleanDate(value) {
+  const s = String(value == null ? '' : value).trim();
+  if (!DATE_RE.test(s)) return '';
+  const d = new Date(`${s}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? '' : s;
+}
+const isSaturday = (dateStr) => new Date(`${dateStr}T00:00:00Z`).getUTCDay() === 6;
+
+function cleanCount(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 && n <= 8 ? n : 0;
+}
+
+// The travel details the customer gave (dates, flights, address ...), checked and
+// tidied. Anything that isn't a valid value is simply left out.
+function cleanTransferDetails(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const time = (v) => { const s = String(v == null ? '' : v).trim(); return TIME_RE.test(s) ? s : ''; };
+  const flight = (v) => cleanText(v, 12).replace(/[^A-Za-z0-9 ]/g, '').trim();
+  const details = {
+    arrivalDate: cleanDate(raw.arrivalDate),
+    arrivalFlight: flight(raw.arrivalFlight),
+    arrivalTime: time(raw.arrivalTime),
+    returnDate: cleanDate(raw.returnDate),
+    returnFlight: flight(raw.returnFlight),
+    returnTime: time(raw.returnTime),
+    address: cleanText(raw.address, 120),
+    contact: cleanText(raw.contact, 40),
+    luggagePax: cleanCount(raw.luggagePax),
+    equipmentPax: cleanCount(raw.equipmentPax)
+  };
+  return Object.values(details).some(Boolean) ? details : null;
+}
+
+function priceTransfer(pricing, id, clientName, L, rawDetails) {
+  // An id can end in "~2", "~3" ... when a customer adds two different trips of the
+  // same kind (the price lookup ignores it); a trailing "-fee" marks the booking-fee line.
+  const m = id.match(/^transfer-(shared|private)-(.+)-(\d+)-([a-z-]+?)(?:~\d+)?(-fee)?$/);
+  if (!m) return null;
+  const [, type, airport, guestsStr, direction] = m;
+  const feeMatch = Boolean(m[5]);
   const guests = Number(guestsStr);
   const option = (pricing.transfers[type] && pricing.transfers[type].options || []).find((o) => o.airport === airport);
   if (!option) return null;
 
   if (feeMatch) {
     return { unitPrice: TRANSFER_BOOKING_FEE, name: (P) => P.names.bookingFee(P.d(airport)) };
+  }
+
+  const details = cleanTransferDetails(rawDetails);
+  // Shared shuttles only run on Saturdays: refuse any other date.
+  if (type === 'shared' && details) {
+    const dates = [details.arrivalDate, details.returnDate].filter(Boolean);
+    if (dates.some((d) => !isSaturday(d))) throw new BasketError(L.errors.sharedSaturday);
   }
 
   let price;
@@ -51,19 +98,23 @@ function priceTransfer(pricing, id, clientName, L) {
   const unitPrice = direction === 'return' ? price * 2 : price;
 
   const prefixFor = (P) => P.names.transferPrefix(P.d(airport), P.typeLabel(type), P.directionLabel(direction), guests);
-  // The customer's own details (address, contact, luggage) follow the prefix,
-  // written in whichever language the customer's page used.
-  let suffix = '';
-  [L, I18N.en].some((P) => {
-    const prefix = prefixFor(P);
-    if (!clientName.startsWith(`${prefix} — `)) return false;
-    suffix = ` — ${cleanText(clientName.slice(prefix.length + 3), MAX_SUFFIX)}`;
-    return true;
-  });
+  // The customer's own details (dates, flights, address, contact, luggage) follow
+  // the prefix. New bookings send them as structured fields, which are written out
+  // here in the right language; older baskets still carry them as text after the prefix.
+  let legacySuffix = '';
+  if (!details) {
+    [L, I18N.en].some((P) => {
+      const prefix = prefixFor(P);
+      if (!clientName.startsWith(`${prefix} — `)) return false;
+      legacySuffix = ` — ${cleanText(clientName.slice(prefix.length + 3), MAX_SUFFIX)}`;
+      return true;
+    });
+  }
+  const suffixFor = (P) => (details ? ` — ${P.names.transferDetails(details, P.fmtDay)}` : legacySuffix);
   // Shared shuttles run at fixed times, so the quote states them.
   const times = type === 'shared' ? I18N.SHARED_SHUTTLE_TIMES[airport] : null;
   const timesFor = (P) => (times ? ` — ${P.names.shuttleDepartures(times)}` : '');
-  return { unitPrice, name: (P) => prefixFor(P) + timesFor(P) + suffix };
+  return { unitPrice, name: (P) => prefixFor(P) + timesFor(P) + suffixFor(P) };
 }
 
 // ---------- equipment ----------
@@ -210,7 +261,7 @@ function priceBasket(rawItems, lang) {
     const clientName = cleanText(raw.name, 500);
 
     const priced =
-      (id.startsWith('transfer-') && priceTransfer(pricing, id, clientName, L)) ||
+      (id.startsWith('transfer-') && priceTransfer(pricing, id, clientName, L, raw.details)) ||
       (id.startsWith('equip-') && priceEquipment(pricing, id)) ||
       (id.startsWith('pass-') && pricePass(pricing, id)) ||
       (id.startsWith('lesson-') && priceLesson(pricing, id)) ||

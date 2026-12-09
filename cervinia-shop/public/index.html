@@ -23,6 +23,9 @@
 <meta name="twitter:description" content="Build your Cervinia ski holiday itinerary — transfers, equipment hire, lift passes and lessons — and get an instant quote by email.">
 <meta name="twitter:image" content="https://www.cerviniatravelservices.com/logo.png">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,300&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shop/css/styles.css">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6e0016c2f4b04814a3c7ae1dce39b337"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -124,70 +127,14 @@
     </div>
   </section>
 
-  <section class="cat-section alt" id="transfers">
+  <section class="cat-section tx-section" id="transfers">
     <div class="wrap">
-      <h2>Airport Transfers</h2>
-      <p class="section-sub" id="transferNote">One-way rates, price per group. Shared shuttles run Saturdays only. A €16 booking fee applies per transfer.</p>
+      <span class="tx-eyebrow">Getting there</span>
+      <h2 class="tx-title">Airport transfers, priced in <em>seconds</em>.</h2>
+      <p class="section-sub tx-sub" id="transferNote">Pick your airport and group size to see the all-inclusive price straight away, then tell us your flight.</p>
 
-      <div class="config-group">
-        <label class="config-label">Transfer type</label>
-        <div class="btn-group" id="transferTypeBtns">
-          <button type="button" class="opt-btn active" data-type="shared">Shared Shuttle (Sat Only)</button>
-          <button type="button" class="opt-btn" data-type="private">Scheduled Transfer</button>
-        </div>
-      </div>
-      <div class="config-group">
-        <label class="config-label">Direction</label>
-        <div class="btn-group" id="transferDirectionBtns">
-          <button type="button" class="opt-btn active" data-direction="oneway">One-way</button>
-          <button type="button" class="opt-btn" data-direction="return">Return</button>
-        </div>
-      </div>
-      <div class="config-group">
-        <label class="config-label">Airport</label>
-        <div class="btn-group" id="transferAirportBtns"></div>
-      </div>
-      <p class="shuttle-times" id="transferShuttleTimes"></p>
-      <div class="config-group">
-        <label class="config-label">Guests</label>
-        <div class="stepper" id="transferGuestsStepper">
-          <button type="button" class="step-btn" data-step="-1">−</button>
-          <span id="transferGuestsValue">1</span>
-          <button type="button" class="step-btn" data-step="1">+</button>
-        </div>
-      </div>
-      <div class="config-group">
-        <label class="config-label" for="transferAddress">Where are you staying? (flat / apartment name &amp; address)</label>
-        <input type="text" id="transferAddress" class="text-input" placeholder="e.g. Residence Bontadini, Via Guido Rey 15">
-      </div>
-      <div class="config-group">
-        <label class="config-label" for="transferContact">Contact number for the driver</label>
-        <input type="tel" id="transferContact" class="text-input" placeholder="e.g. +44 7911 123456">
-      </div>
-      <div class="config-group">
-        <label class="config-label">Passengers with luggage</label>
-        <div class="stepper" id="transferLuggageStepper">
-          <button type="button" class="step-btn" data-step="-1">−</button>
-          <span id="transferLuggageValue">0</span>
-          <button type="button" class="step-btn" data-step="1">+</button>
-        </div>
-      </div>
-      <div class="config-group">
-        <label class="config-label">Passengers with ski/snowboard equipment</label>
-        <div class="stepper" id="transferEquipStepper">
-          <button type="button" class="step-btn" data-step="-1">−</button>
-          <span id="transferEquipValue">0</span>
-          <button type="button" class="step-btn" data-step="1">+</button>
-        </div>
-      </div>
+      <div id="transferFlow"><p class="tx-loading" id="txLoading">Loading transfer prices…</p></div>
 
-      <div class="price-row">
-        <div class="price-display">Total: <strong id="transferPrice">€0</strong></div>
-        <button class="add-btn" id="transferAddBtn">Add to Basket</button>
-      </div>
-      <p class="tiny-note" id="transferTravelTime"></p>
-      <p class="tiny-note" id="transferFeeNote">+ €16 booking fee, added as a separate line when you add this to your basket.</p>
-      <p class="unavailable-note" id="transferUnavailable">Not offered for that group size — please choose 8 or fewer guests, or contact us directly for a larger group.</p>
       <p class="direct-note">Prefer to book your transfer directly? <a href="https://www.skiholidaytransfers.com/reservation?utm_source=cerviniatravelservices&amp;utm_medium=website&amp;utm_campaign=airport-transfers&amp;utm_content=shop" data-track="transfers" data-from="shop" target="_blank" rel="noopener sponsored">Book with Ski Holiday Transfers →</a></p>
     </div>
   </section>
@@ -379,6 +326,7 @@
 <a class="wa-float" href="https://wa.me/393668794487" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="4.93" y1="7" x2="19.07" y2="17"/><line x1="19.07" y1="7" x2="4.93" y2="17"/><path d="M12 2 L9.5 4.5 M12 2 L14.5 4.5"/><path d="M12 22 L9.5 19.5 M12 22 L14.5 19.5"/><path d="M4.93 7 L6.5 9.5 M4.93 7 L7.8 6.5"/><path d="M19.07 17 L17.5 14.5 M19.07 17 L16.2 17.5"/><path d="M19.07 7 L16.2 6.5 M19.07 7 L17.5 9.5"/><path d="M4.93 17 L7.8 17.5 M4.93 17 L6.5 14.5"/></svg></a>
 
 <script src="/shop/js/i18n.js"></script>
+<script src="/shop/js/transfers.js"></script>
 <script src="/shop/js/app.js"></script>
 </body>
 </html>

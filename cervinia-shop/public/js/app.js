@@ -8,7 +8,6 @@
     pricing: null,
     hotels: null,
     basket: JSON.parse(localStorage.getItem('cervinia_basket') || '[]'),
-    transfer: { airport: null, type: null, direction: 'oneway', guests: 1, address: '', contact: '', luggagePax: 0, equipmentPax: 0 },
     equip: { catIndex: 0, itemIndex: 0, days: 1, people: 1 },
     pass: { tierIndex: 0, days: 1, guests: 1, childFree: false },
     lesson: {
@@ -69,6 +68,8 @@
         const sub = s.querySelector('.section-sub');
         if (sub && s.id !== 'accommodation') sub.textContent = U.loadPricingError;
       });
+      const loading = document.getElementById('txLoading');
+      if (loading) loading.remove();
     });
 
   fetch('/api/hotels')
@@ -120,168 +121,33 @@
   }
 
   // ---------- Transfers ----------
-  // Rates are PER GROUP, not per person: shared shuttles are priced per
-  // headcount (1-8), private transfers are priced per group in two tiers
-  // (1-2 pax / 3-8 pax). "Guests" selects which price applies rather than
-  // multiplying a per-person rate.
+  // The transfer planner, price cards and booking form live in transfers.js.
+  // Rates are PER GROUP, not per person: shared shuttles are priced per headcount
+  // (1-8), private transfers per group in two tiers (1-2 / 3-8 guests).
   const TRANSFER_BOOKING_FEE = 16;
   // Saturday shared-shuttle departure times, by airport (shared with the server).
   const SHARED_SHUTTLE_TIMES = window.CTS_I18N.SHARED_SHUTTLE_TIMES;
   const PASS_KEY_CARD_FEE = 2;
 
   function initTransfers() {
-    document.getElementById('transferNote').textContent = d(state.pricing.transfers.notes || '');
-
-    document.getElementById('transferTypeBtns').querySelectorAll('.opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('transferTypeBtns').querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.transfer.type = btn.dataset.type;
-        state.transfer.airport = null;
-        renderTransferAirports();
-        updateTransferPrice();
-      });
+    window.CTS_TRANSFERS.init({
+      L,
+      pricing: state.pricing,
+      fee: TRANSFER_BOOKING_FEE,
+      times: SHARED_SHUTTLE_TIMES,
+      fmt,
+      fmtEur: (eur) => fmt2(eur, 'EUR'),
+      currency: () => state.currency,
+      getBasket: () => state.basket,
+      addToBasket,
+      // Carry the contact details over so they aren't typed twice in the basket.
+      prefill: ({ name, email, phone }) => {
+        [['customerName', name], ['customerEmail', email], ['customerPhone', phone]].forEach(([id, value]) => {
+          const input = document.getElementById(id);
+          if (input && value && !input.value) input.value = value;
+        });
+      }
     });
-    state.transfer.type = 'shared';
-    renderTransferAirports();
-
-    document.getElementById('transferDirectionBtns').querySelectorAll('.opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('transferDirectionBtns').querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.transfer.direction = btn.dataset.direction;
-        updateTransferPrice();
-      });
-    });
-
-    setupStepper(
-      document.getElementById('transferGuestsStepper'),
-      document.getElementById('transferGuestsValue'),
-      (v) => { state.transfer.guests = v; updateTransferPrice(); },
-      1,
-      8
-    );
-
-    document.getElementById('transferAddress').addEventListener('input', (e) => {
-      state.transfer.address = e.target.value;
-    });
-    document.getElementById('transferContact').addEventListener('input', (e) => {
-      state.transfer.contact = e.target.value;
-    });
-
-    setupStepper(
-      document.getElementById('transferLuggageStepper'),
-      document.getElementById('transferLuggageValue'),
-      (v) => { state.transfer.luggagePax = v; },
-      0,
-      8,
-      0
-    );
-
-    setupStepper(
-      document.getElementById('transferEquipStepper'),
-      document.getElementById('transferEquipValue'),
-      (v) => { state.transfer.equipmentPax = v; },
-      0,
-      8,
-      0
-    );
-
-    updateTransferPrice();
-
-    document.getElementById('transferAddBtn').addEventListener('click', () => {
-      const opt = currentTransferOption();
-      const unitPrice = currentTransferPrice();
-      if (!opt || unitPrice == null) return;
-      const typeLabel = L.typeLabel(state.transfer.type);
-      const directionLabel = L.directionLabel(state.transfer.direction);
-
-      const details = [];
-      if (state.transfer.address.trim()) details.push(`${U.stayingAt}: ${state.transfer.address.trim()}`);
-      if (state.transfer.contact.trim()) details.push(`${U.contact}: ${state.transfer.contact.trim()}`);
-      if (state.transfer.luggagePax > 0) details.push(U.paxLuggage(state.transfer.luggagePax));
-      if (state.transfer.equipmentPax > 0) details.push(U.paxEquip(state.transfer.equipmentPax));
-      const detailsSuffix = details.length ? ` — ${details.join(', ')}` : '';
-
-      const itemId = `transfer-${state.transfer.type}-${opt.airport}-${state.transfer.guests}-${state.transfer.direction}`;
-
-      addToBasket({
-        id: itemId,
-        name: `${L.names.transferPrefix(d(opt.airport), typeLabel, directionLabel, state.transfer.guests)}${detailsSuffix}`,
-        unitPrice,
-        qty: 1
-      });
-      addToBasket({
-        id: `${itemId}-fee`,
-        name: L.names.bookingFee(d(opt.airport)),
-        unitPrice: TRANSFER_BOOKING_FEE,
-        qty: 1
-      });
-    });
-  }
-
-  function renderTransferAirports() {
-    const list = state.pricing.transfers[state.transfer.type].options;
-    const airports = list.map((o) => o.airport);
-    buildButtons(document.getElementById('transferAirportBtns'), airports.map(d), 0, (i) => {
-      state.transfer.airport = airports[i];
-      updateTransferPrice();
-    });
-    state.transfer.airport = airports[0];
-  }
-
-  function currentTransferOption() {
-    const list = state.pricing.transfers[state.transfer.type].options;
-    return list.find((o) => o.airport === state.transfer.airport) || null;
-  }
-
-  function currentTransferPrice() {
-    const opt = currentTransferOption();
-    if (!opt) return null;
-    let price;
-    if (state.transfer.type === 'shared') {
-      price = opt.pricesByPax[String(state.transfer.guests)];
-    } else {
-      price = state.transfer.guests <= 2 ? opt.price1to2 : opt.price3to8;
-    }
-    if (price == null) return null;
-    return state.transfer.direction === 'return' ? price * 2 : price;
-  }
-
-  function updateTransferPrice() {
-    const opt = currentTransferOption();
-    const price = currentTransferPrice();
-    const addBtn = document.getElementById('transferAddBtn');
-    const note = document.getElementById('transferUnavailable');
-    const timeNote = document.getElementById('transferTravelTime');
-
-    if (price == null) {
-      document.getElementById('transferPrice').textContent = '—';
-      addBtn.disabled = true;
-      note.style.display = 'block';
-    } else {
-      document.getElementById('transferPrice').textContent = fmt(price);
-      addBtn.disabled = false;
-      note.style.display = 'none';
-    }
-    timeNote.textContent = opt && opt.travelTime ? U.travelTime(opt.travelTime.replace('h', 'h ')) : '';
-
-    // Fixed departure times for the Saturday shared shuttles (24-hour clock).
-    const timesEl = document.getElementById('transferShuttleTimes');
-    const times = state.transfer.type === 'shared' && opt ? SHARED_SHUTTLE_TIMES[opt.airport] : null;
-    timesEl.textContent = '';
-    if (times) {
-      const title = document.createElement('span');
-      title.className = 'st-title';
-      title.textContent = U.shuttleTimesTitle;
-      const toRow = document.createElement('span');
-      toRow.className = 'st-row';
-      toRow.textContent = U.shuttleToResort(d(opt.airport), times.toResort);
-      const fromRow = document.createElement('span');
-      fromRow.className = 'st-row';
-      fromRow.textContent = U.shuttleFromResort(d(opt.airport), times.fromResort);
-      timesEl.append(title, toRow, fromRow);
-    }
   }
 
   // ---------- Equipment ----------
@@ -1012,7 +878,7 @@
         row.className = 'basket-item';
         row.innerHTML = `
           <div>
-            <div class="basket-item-name">${item.name}</div>
+            <div class="basket-item-name">${escapeHtml(item.name)}</div>
             <div class="basket-item-meta">${item.qty} × ${fmt(item.unitPrice)}</div>
           </div>
           <div class="basket-item-right">
@@ -1043,6 +909,7 @@
     }
 
     renderBasketNudge();
+    if (window.CTS_TRANSFERS) window.CTS_TRANSFERS.refresh();
   }
 
   // Formats a raw EUR amount in a specific currency, independent of the
@@ -1100,9 +967,6 @@
 
   // ---------- Currency display toggle (estimate only — checkout is always EUR) ----------
   function updateCurrencyNotes() {
-    const feeNote = document.getElementById('transferFeeNote');
-    if (feeNote) feeNote.textContent = U.feeNote(fmt(TRANSFER_BOOKING_FEE));
-
     const keyCardNote = document.getElementById('passKeyCardNote');
     if (keyCardNote) keyCardNote.textContent = U.keyCardNote(fmt(PASS_KEY_CARD_FEE));
 
@@ -1114,7 +978,7 @@
 
   function refreshAllPrices() {
     if (state.pricing) {
-      updateTransferPrice();
+      if (window.CTS_TRANSFERS) window.CTS_TRANSFERS.refresh();
       updateEquipPrice();
       updatePassPrice();
       updateLessonPrice();
