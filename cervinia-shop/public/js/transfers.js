@@ -94,6 +94,7 @@
       <div class="tx-spot" id="txSpot"></div>
 
       <div class="tx-plan" id="txPlan">
+        <h3 class="tx-plan-title">${T.planTitle}</h3>
         <div class="tx-field">
           <span class="tx-label" id="txDirLabel">${T.journey}</span>
           <div class="tx-seg" id="txDir" role="group" aria-labelledby="txDirLabel">
@@ -291,9 +292,11 @@
     });
   }
 
+  // Only the airports the shared shuttle serves are offered here (Turin and
+  // Malpensa); private transfers from any airport are booked with our partner.
   function airportList() {
     const names = new Set();
-    ['shared', 'private'].forEach((t) => (((ctx.pricing.transfers[t] || {}).options) || []).forEach((o) => names.add(o.airport)));
+    (((ctx.pricing.transfers.shared || {}).options) || []).forEach((o) => names.add(o.airport));
     const rank = (a) => { const i = AIRPORT_ORDER.indexOf(a); return i < 0 ? 99 : i; };
     return [...names].sort((a, b) => rank(a) - rank(b));
   }
