@@ -303,7 +303,9 @@
 
   function priceBlock(total, transfer) {
     const wrap = el('div', 'tx-pricebox');
-    wrap.append(el('div', 'tx-price', ctx.fmt(total)), el('p', 'tx-allin', T.allIn(S.guests)), el('p', 'tx-break', T.breakdown(ctx.fmt(transfer), ctx.fmt(ctx.fee))));
+    wrap.append(el('div', 'tx-price', ctx.fmt(total)), el('p', 'tx-allin', T.allIn(S.guests)));
+    // The "transfer + booking fee" breakdown only appears if a fee is ever charged again.
+    if (ctx.fee > 0) wrap.append(el('p', 'tx-break', T.breakdown(ctx.fmt(transfer), ctx.fmt(ctx.fee))));
     if (ctx.currency() !== 'EUR') wrap.append(el('p', 'tx-break', T.euroNote(ctx.fmtEur(total))));
     return wrap;
   }
@@ -505,10 +507,9 @@
     }
     const prefix = L.names.transferPrefix(d(airport), L.typeLabel(type), L.directionLabel(S.direction), S.guests);
     const suffix = L.names.transferDetails(details, L.fmtDay);
-    return [
-      { id, name: suffix ? `${prefix} — ${suffix}` : prefix, unitPrice: transferPrice(type), qty: 1, details },
-      { id: `${id}-fee`, name: L.names.bookingFee(d(airport)), unitPrice: ctx.fee, qty: 1 }
-    ];
+    const items = [{ id, name: suffix ? `${prefix} — ${suffix}` : prefix, unitPrice: transferPrice(type), qty: 1, details }];
+    if (ctx.fee > 0) items.push({ id: `${id}-fee`, name: L.names.bookingFee(d(airport)), unitPrice: ctx.fee, qty: 1 });
+    return items;
   }
 
   async function submit(mode) {

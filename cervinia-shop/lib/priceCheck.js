@@ -13,7 +13,9 @@ const I18N = require('../public/js/i18n.js');
 const PRICING_PATH = path.join(__dirname, '..', 'data', 'pricing.json');
 const HOTELS_PATH = path.join(__dirname, '..', 'data', 'hotels.json');
 
-const TRANSFER_BOOKING_FEE = 16;
+// No booking fee is charged on transfers any more. (Set this, and the matching
+// constant in public/js/app.js, to a euro amount to bring a fee line back.)
+const TRANSFER_BOOKING_FEE = 0;
 const PASS_SURCHARGE = 2;
 const MAX_ITEMS = 40;
 const MAX_QTY = 50;
@@ -252,7 +254,13 @@ function priceBasket(rawItems, lang) {
   const pricing = JSON.parse(fs.readFileSync(PRICING_PATH, 'utf8'));
   const hotels = JSON.parse(fs.readFileSync(HOTELS_PATH, 'utf8')).hotels;
 
-  return rawItems.map((raw) => {
+  // With no booking fee, a fee line left over in an older saved basket is simply dropped.
+  const items = TRANSFER_BOOKING_FEE > 0
+    ? rawItems
+    : rawItems.filter((raw) => !(raw && typeof raw.id === 'string' && /^transfer-.+-fee$/.test(raw.id)));
+  if (items.length === 0) throw new BasketError(L.errors.basketEmpty);
+
+  return items.map((raw) => {
     const id = cleanText(raw && raw.id, 200);
     const qty = Number(raw && raw.qty);
     if (!id || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {

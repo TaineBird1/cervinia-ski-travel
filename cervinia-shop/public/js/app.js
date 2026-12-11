@@ -4,10 +4,15 @@
   const U = L.ui;
   const d = L.d; // translates a rate-sheet label for display (the data itself stays English)
 
+  // No booking fee is charged on transfers any more (keep in step with lib/priceCheck.js).
+  const TRANSFER_BOOKING_FEE = 0;
+
   const state = {
     pricing: null,
     hotels: null,
-    basket: JSON.parse(localStorage.getItem('cervinia_basket') || '[]'),
+    // A fee line left in an older saved basket is dropped when there is no fee.
+    basket: JSON.parse(localStorage.getItem('cervinia_basket') || '[]')
+      .filter((item) => TRANSFER_BOOKING_FEE > 0 || !/^transfer-.+-fee$/.test(String(item && item.id))),
     equip: { catIndex: 0, itemIndex: 0, days: 1, people: 1 },
     pass: { tierIndex: 0, days: 1, guests: 1, childFree: false },
     lesson: {
@@ -124,7 +129,6 @@
   // The transfer planner, price cards and booking form live in transfers.js.
   // Rates are PER GROUP, not per person: shared shuttles are priced per headcount
   // (1-8), private transfers per group in two tiers (1-2 / 3-8 guests).
-  const TRANSFER_BOOKING_FEE = 16;
   // Saturday shared-shuttle departure times, by airport (shared with the server).
   const SHARED_SHUTTLE_TIMES = window.CTS_I18N.SHARED_SHUTTLE_TIMES;
   const PASS_KEY_CARD_FEE = 2;
