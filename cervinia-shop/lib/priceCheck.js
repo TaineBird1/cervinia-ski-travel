@@ -115,7 +115,7 @@ function priceTransfer(pricing, id, clientName, L, rawDetails) {
   const suffixFor = (P) => (details ? ` — ${P.names.transferDetails(details, P.fmtDay)}` : legacySuffix);
   // Shared shuttles run at fixed times, so the quote states them.
   const times = type === 'shared' ? I18N.SHARED_SHUTTLE_TIMES[airport] : null;
-  const timesFor = (P) => (times ? ` — ${P.names.shuttleDepartures(times)}` : '');
+  const timesFor = (P) => (times ? ` — ${P.names.shuttleDepartures(times, direction)}` : '');
   return { unitPrice, name: (P) => prefixFor(P) + timesFor(P) + suffixFor(P) };
 }
 

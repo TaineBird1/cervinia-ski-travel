@@ -139,10 +139,10 @@
     days: (n) => `${n} day${n === 1 ? '' : 's'}`,
     nights: (n) => `${n} night${n === 1 ? '' : 's'}`,
     typeLabel: (type) => (type === 'shared' ? 'Shared Shuttle' : 'Private Transfer'),
-    directionLabel: (dir) => (dir === 'return' ? 'Return' : 'One-way'),
+    directionLabel: (dir) => (dir === 'return' ? 'Return' : dir === 'from-resort' ? 'One-way from Cervinia' : 'One-way'),
     names: {
       bookingFee: (airport) => `Transfer Booking Fee — ${airport}`,
-      shuttleDepartures: (t) => `Saturday departures: ${t.toResort} to Cervinia, ${t.fromResort} from Cervinia`,
+      shuttleDepartures: (t, dir) => dir === 'from-resort' ? `Saturday departure: ${t.fromResort} from Cervinia` : `Saturday departures: ${t.toResort} to Cervinia, ${t.fromResort} from Cervinia`,
       // The travel details a customer gives for a transfer, as one line of the quote.
       transferDetails: (t, fmtDay) => {
         const leg = (label, date, flight, time, timeWord) => {
@@ -187,7 +187,7 @@
         toResort: 'To Cervinia', fromResort: 'From Cervinia',
         spotCta: 'See shuttle prices',
         planTitle: 'Transfer shuttle',
-        journey: 'Journey', oneway: 'One-way', return: 'Return',
+        journey: 'Journey', swap: 'Swap direction', departureDate: 'Departure date', errDeparture: 'Choose a departure date.', oneway: 'One-way', return: 'Return',
         airport: 'Airport', shuttleFlag: 'Shuttle',
         guests: 'Guests',
         moreGuests: 'More than 8 guests? Message us on WhatsApp',
@@ -196,7 +196,7 @@
         datesHint: 'Add your dates to check the shared shuttle runs, and to book.',
         travelTime: (t) => `About ${t} to Cervinia`,
         resultsTitle: 'Your transfer price',
-        summary: (airport, dir, guests) => `${airport} ⇄ Cervinia · ${dir} · ${guests} ${guests === 1 ? 'guest' : 'guests'}`,
+        summary: (airport, dir, guests, direction) => `${direction === 'from-resort' ? `Cervinia → ${airport}` : `${airport} ${direction === 'return' ? '⇄' : '→'} Cervinia`} · ${dir} · ${guests} ${guests === 1 ? 'guest' : 'guests'}`,
         allIn: (guests) => `All-in price for your group of ${guests}`,
         breakdown: (transfer, fee) => `${transfer} transfer + ${fee} booking fee`,
         euroNote: (eur) => `Quoted in euros: ${eur}`,
@@ -280,10 +280,10 @@
     days: (n) => `${n} giorn${n === 1 ? 'o' : 'i'}`,
     nights: (n) => `${n} nott${n === 1 ? 'e' : 'i'}`,
     typeLabel: (type) => (type === 'shared' ? 'Navetta condivisa' : 'Transfer privato'),
-    directionLabel: (dir) => (dir === 'return' ? 'andata e ritorno' : 'solo andata'),
+    directionLabel: (dir) => (dir === 'return' ? 'andata e ritorno' : dir === 'from-resort' ? 'solo andata da Cervinia' : 'solo andata'),
     names: {
       bookingFee: (airport) => `Quota di prenotazione transfer — ${airport}`,
-      shuttleDepartures: (t) => `Partenze del sabato: ${t.toResort} per Cervinia, ${t.fromResort} da Cervinia`,
+      shuttleDepartures: (t, dir) => dir === 'from-resort' ? `Partenza del sabato: ${t.fromResort} da Cervinia` : `Partenze del sabato: ${t.toResort} per Cervinia, ${t.fromResort} da Cervinia`,
       transferDetails: (t, fmtDay) => {
         const leg = (label, date, flight, time, timeWord) => {
           const bits = [fmtDay(date)];
@@ -326,7 +326,7 @@
         toResort: 'Per Cervinia', fromResort: 'Da Cervinia',
         spotCta: 'Vedi i prezzi della navetta',
         planTitle: 'Navetta transfer',
-        journey: 'Tratta', oneway: 'Solo andata', return: 'Andata e ritorno',
+        journey: 'Tratta', swap: 'Inverti direzione', departureDate: 'Data di partenza', errDeparture: 'Scegliete una data di partenza.', oneway: 'Solo andata', return: 'Andata e ritorno',
         airport: 'Aeroporto', shuttleFlag: 'Navetta',
         guests: 'Persone',
         moreGuests: 'Più di 8 persone? Scriveteci su WhatsApp',
@@ -335,7 +335,7 @@
         datesHint: 'Indicate le date per verificare che la navetta condivisa circoli e per prenotare.',
         travelTime: (t) => `Circa ${t} fino a Cervinia`,
         resultsTitle: 'Il prezzo del vostro transfer',
-        summary: (airport, dir, guests) => `${airport} ⇄ Cervinia · ${dir} · ${guests} ${guests === 1 ? 'persona' : 'persone'}`,
+        summary: (airport, dir, guests, direction) => `${direction === 'from-resort' ? `Cervinia → ${airport}` : `${airport} ${direction === 'return' ? '⇄' : '→'} Cervinia`} · ${dir} · ${guests} ${guests === 1 ? 'persona' : 'persone'}`,
         allIn: (guests) => `Prezzo tutto incluso per il vostro gruppo di ${guests}`,
         breakdown: (transfer, fee) => `${transfer} di transfer + ${fee} di quota di prenotazione`,
         euroNote: (eur) => `Preventivo in euro: ${eur}`,

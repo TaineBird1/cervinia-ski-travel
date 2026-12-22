@@ -100,7 +100,9 @@
           <div class="tx-seg" id="txDir" role="group" aria-labelledby="txDirLabel">
             <button type="button" data-dir="return">${T.return}</button>
             <button type="button" data-dir="oneway">${T.oneway}</button>
+            <button type="button" id="txSwap">${T.swap}</button>
           </div>
+          <p class="tx-hint" id="txRoute" aria-live="polite"></p>
         </div>
         <div class="tx-field">
           <span class="tx-label" id="txAirLabel">${T.airport}</span>
@@ -114,7 +116,7 @@
             <a class="tx-more" href="${wa}" target="_blank" rel="noopener">${T.moreGuests}</a>
           </div>
           <div class="tx-field">
-            <label class="tx-label" for="txArrive">${T.arrivalDate}</label>
+            <label class="tx-label" id="txDateLabel" for="txArrive">${T.arrivalDate}</label>
             <input class="tx-input" type="date" id="txArrive">
           </div>
           <div class="tx-field" id="txReturnField">
@@ -143,7 +145,7 @@
               <input class="tx-input" id="txAFlight" maxlength="12" placeholder="${T.flightNoPh}" autocomplete="off" autocapitalize="characters">
             </div>
             <div class="tx-field">
-              <label for="txATime">${T.landsAt} <span class="tx-opt">(${T.optional})</span></label>
+              <label for="txATime"><span id="txFlightTimeLabel">${T.landsAt}</span> <span class="tx-opt">(${T.optional})</span></label>
               <input class="tx-input" type="time" id="txATime">
             </div>
             <div class="tx-field tx-ret">
@@ -206,11 +208,17 @@
     luggage = wireStepper($('txLuggage'), 0, MAX_GUESTS, 0);
     equipment = wireStepper($('txEquipment'), 0, MAX_GUESTS, 0);
 
-    els.dir.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    els.dir.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => {
       S.direction = b.dataset.dir;
       setMsg('');
       update();
     }));
+
+    $('txSwap').addEventListener('click', () => {
+      S.direction = S.direction === 'from-resort' ? 'oneway' : 'from-resort';
+      setMsg('');
+      update();
+    });
 
     const min = todayStr();
     els.arrive.min = min;
@@ -268,7 +276,15 @@
   }
 
   function renderPlanner() {
-    els.dir.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dir === S.direction)));
+    const reverse = S.direction === 'from-resort';
+    els.dir.querySelectorAll('[data-dir]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.dir === (reverse ? 'oneway' : S.direction)));
+    });
+    const airport = S.airport ? shortName(S.airport) : T.airport;
+    $('txRoute').textContent = reverse ? `Cervinia → ${airport}`
+      : `${airport} ${S.direction === 'return' ? '⇄' : '→'} Cervinia`;
+    $('txDateLabel').textContent = reverse ? T.departureDate : T.arrivalDate;
+    $('txFlightTimeLabel').textContent = reverse ? T.departsAt : T.landsAt;
     els.airports.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.airport === S.airport)));
     const o = option('shared', S.airport) || option('private', S.airport);
     els.travel.textContent = o && o.travelTime ? T.travelTime(fmtTravel(o.travelTime)) : '';
@@ -334,7 +350,7 @@
     const box = els.results;
     box.textContent = '';
     box.append(el('h3', 'tx-results-title', T.resultsTitle),
-      el('p', 'tx-results-sum', T.summary(shortName(S.airport), L.directionLabel(S.direction), S.guests)));
+      el('p', 'tx-results-sum', T.summary(shortName(S.airport), L.directionLabel(S.direction), S.guests, S.direction)));
 
     const status = sharedStatus();
     const sharedTotal = totalPrice('shared');
@@ -412,7 +428,7 @@
     if (!S.choice) { f.hidden = true; return; }
     f.hidden = false;
     const type = S.choice;
-    els.choice.textContent = `${type === 'shared' ? T.sharedName : T.privateName} · ${T.summary(shortName(S.airport), L.directionLabel(S.direction), S.guests)}`;
+    els.choice.textContent = `${type === 'shared' ? T.sharedName : T.privateName} · ${T.summary(shortName(S.airport), L.directionLabel(S.direction), S.guests, S.direction)}`;
     const total = totalPrice(type);
     els.total.textContent = ctx.fmt(total);
     els.fx.hidden = ctx.currency() === 'EUR';
@@ -421,7 +437,9 @@
     f.querySelectorAll('.tx-ret').forEach((n) => { n.hidden = S.direction !== 'return'; });
     const t = ctx.times[S.airport];
     if (type === 'shared' && t) {
-      const bits = [T.sharedLeaves(shortName(S.airport), t.toResort)];
+      const bits = S.direction === 'from-resort'
+        ? [T.sharedLeaves('Cervinia', t.fromResort)]
+        : [T.sharedLeaves(shortName(S.airport), t.toResort)];
       if (S.direction === 'return') bits.push(T.sharedLeaves('Cervinia', t.fromResort));
       els.sharedNote.textContent = bits.join(' ');
       els.sharedNote.hidden = false;
@@ -453,7 +471,7 @@
 
   // The dates have to be right before the form opens, so they are checked here.
   function datesError() {
-    if (!S.arrival) return { message: T.errArrival, input: els.arrive };
+    if (!S.arrival) return { message: S.direction === 'from-resort' ? T.errDeparture : T.errArrival, input: els.arrive };
     if (S.direction === 'return' && (!S.returnDate || S.returnDate < S.arrival)) return { message: T.errReturn, input: els.return };
     return null;
   }
@@ -478,13 +496,14 @@
 
   function currentDetails() {
     const ret = S.direction === 'return';
+    const reverse = S.direction === 'from-resort';
     return {
-      arrivalDate: S.arrival,
-      arrivalFlight: els.aFlight.value.trim(),
-      arrivalTime: els.aTime.value,
-      returnDate: ret ? S.returnDate : '',
-      returnFlight: ret ? els.rFlight.value.trim() : '',
-      returnTime: ret ? els.rTime.value : '',
+      arrivalDate: reverse ? '' : S.arrival,
+      arrivalFlight: reverse ? '' : els.aFlight.value.trim(),
+      arrivalTime: reverse ? '' : els.aTime.value,
+      returnDate: reverse ? S.arrival : ret ? S.returnDate : '',
+      returnFlight: reverse ? els.aFlight.value.trim() : ret ? els.rFlight.value.trim() : '',
+      returnTime: reverse ? els.aTime.value : ret ? els.rTime.value : '',
       address: els.stay.value.trim(),
       contact: els.mobile.value.trim(),
       luggagePax: luggage.get(),
