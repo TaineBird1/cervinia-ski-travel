@@ -743,6 +743,7 @@ main > section.band > .wrap { position: relative; z-index: 1; }
 
 .shuttle-table th,
 .shuttle-table td {
+  color: #101b2b;
   padding: .7rem .85rem;
   border-bottom: 1px solid #dce4ed;
   text-align: left;
