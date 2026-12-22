@@ -721,3 +721,43 @@ main > section.band > .wrap { position: relative; z-index: 1; }
     padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 13.5px;
   }
 }
+
+/* Homepage shuttle rates and timetable */
+.shuttle-table-scroll {
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+
+.shuttle-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.shuttle-table caption {
+  padding-bottom: .5rem;
+  text-align: left;
+  font-weight: 700;
+}
+
+.shuttle-table th,
+.shuttle-table td {
+  padding: .7rem .85rem;
+  border-bottom: 1px solid #dce4ed;
+  text-align: left;
+}
+
+.shuttle-table thead {
+  background: #eaf0f6;
+}
+
+.shuttle-table td {
+  white-space: nowrap;
+}
+
+.shuttle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
