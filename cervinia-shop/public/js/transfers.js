@@ -100,9 +100,14 @@
           <div class="tx-seg" id="txDir" role="group" aria-labelledby="txDirLabel">
             <button type="button" data-dir="return">${T.return}</button>
             <button type="button" data-dir="oneway">${T.oneway}</button>
-            <button type="button" id="txSwap">${T.swap}</button>
           </div>
-          <p class="tx-hint" id="txRoute" aria-live="polite"></p>
+          <div class="tx-route">
+            <div class="tx-route-endpoints" aria-live="polite" aria-atomic="true">
+              <div><span class="tx-label">${T.routeFrom}</span><strong id="txFrom"></strong></div>
+              <div><span class="tx-label">${T.routeTo}</span><strong id="txTo"></strong></div>
+            </div>
+            <button type="button" class="tx-swap" id="txSwap"><span aria-hidden="true">⇄</span> ${T.swap}</button>
+          </div>
         </div>
         <div class="tx-field">
           <span class="tx-label" id="txAirLabel">${T.airport}</span>
@@ -281,8 +286,10 @@
       b.setAttribute('aria-pressed', String(b.dataset.dir === (reverse ? 'oneway' : S.direction)));
     });
     const airport = S.airport ? shortName(S.airport) : T.airport;
-    $('txRoute').textContent = reverse ? `Cervinia → ${airport}`
-      : `${airport} ${S.direction === 'return' ? '⇄' : '→'} Cervinia`;
+    const from = reverse ? 'Cervinia' : airport;
+    const to = reverse ? airport : 'Cervinia';
+    if ($('txFrom').textContent !== from) $('txFrom').textContent = from;
+    if ($('txTo').textContent !== to) $('txTo').textContent = to;
     $('txDateLabel').textContent = reverse ? T.departureDate : T.arrivalDate;
     $('txFlightTimeLabel').textContent = reverse ? T.departsAt : T.landsAt;
     els.airports.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.airport === S.airport)));
