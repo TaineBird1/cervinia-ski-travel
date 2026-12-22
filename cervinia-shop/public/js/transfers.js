@@ -189,8 +189,8 @@
               <input class="tx-input" type="email" id="txEmail" maxlength="200" autocomplete="email">
             </div>
             <div class="tx-field">
-              <label for="txMobile">${T.mobile} <span class="tx-opt tx-mobile-opt">(${T.optional})</span></label>
-              <input class="tx-input" type="tel" id="txMobile" maxlength="40" autocomplete="tel">
+              <label for="txMobile">${T.mobile} <span class="tx-opt">(${T.mobileRequired})</span></label>
+              <input class="tx-input" type="tel" id="txMobile" required maxlength="40" autocomplete="tel">
             </div>
           </div>
         </fieldset>
@@ -249,7 +249,7 @@
     const airports = ((ctx.pricing.transfers.shared || {}).options || []).map((o) => o.airport).filter((a) => ctx.times[a]);
     if (!airports.length) { spot.hidden = true; return; }
     const copy = el('div', 'tx-spot-copy');
-    copy.append(el('span', 'tx-badge', T.spotBadge), el('h3', 'tx-spot-title', T.spotTitle), el('p', 'tx-spot-text', T.spotText));
+    copy.append(el('h3', 'tx-spot-title', T.spotTitle), el('p', 'tx-spot-text', T.spotText));
     const cta = el('button', 'tx-btn tx-btn--accent', T.spotCta);
     cta.type = 'button';
     cta.addEventListener('click', () => {
@@ -272,6 +272,38 @@
       table.append(col);
     });
     spot.append(copy, table);
+  }
+
+  function buildSharedRates() {
+    const options = ctx.pricing.transfers.shared?.options || [];
+    if (!options.length) return;
+
+    const scroll = el('div', 'tx-rates');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', T.sharedRates);
+    const table = el('table');
+    table.append(el('caption', '', T.sharedRates));
+    const header = table.createTHead().insertRow();
+    const groupSizes = Array.from({ length: MAX_GUESTS }, (_, index) => index + 1);
+    for (const label of [T.airport, ...groupSizes]) {
+      const cell = el('th', '', label);
+      cell.scope = 'col';
+      header.append(cell);
+    }
+    const body = table.createTBody();
+    for (const option of options) {
+      const row = body.insertRow();
+      const label = el('th', '', shortName(option.airport));
+      label.scope = 'row';
+      row.append(label);
+      for (const size of groupSizes) {
+        const price = option.pricesByPax?.[size];
+        row.insertCell().textContent = price == null ? '—' : ctx.fmtEur(price);
+      }
+    }
+    scroll.append(table);
+    els.spot.after(scroll);
   }
 
   // ---------- keeping the page in step with the choices ----------
@@ -456,7 +488,6 @@
 
     const trip = isTripMode();
     f.querySelectorAll('.tx-person').forEach((n) => { n.hidden = trip; });
-    f.querySelector('.tx-mobile-opt').hidden = !trip;
     els.submit.textContent = trip ? T.addTrip : T.request;
     els.addTrip.hidden = trip;
     els.basketNote.hidden = !trip;
@@ -551,8 +582,8 @@
     if (mode === 'direct') {
       if (!name) return fail(T.errName, els.name);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(T.errEmail, els.email);
-      if (mobile.replace(/\D/g, '').length < 6) return fail(T.errMobile, els.mobile);
     }
+    if (mobile.replace(/\D/g, '').length < 6) return fail(T.errMobile, els.mobile);
 
     const items = buildItems(currentDetails());
 
@@ -594,6 +625,7 @@
     S.airport = airportList()[0];
     build();
     buildSpot();
+    buildSharedRates();
     renderAirports();
     setMsg('');
     update();

@@ -60,7 +60,8 @@ router.post('/inquire', async (req, res) => {
     const body = req.body || {};
     if (body.hp) return res.json({ ok: true, order: { id: 'inq_received', items: [], total: 0 } });
     const lang = normalise(body.lang);
-    const E = I18N.get(lang).errors;
+    const language = I18N.get(lang);
+    const E = language.errors;
 
     const customerName = cleanText(body.customerName, 100);
     const customerEmail = cleanText(body.customerEmail, 200);
@@ -84,6 +85,14 @@ router.post('/inquire', async (req, res) => {
     } catch (err) {
       if (err instanceof BasketError) return res.status(400).json({ error: err.message });
       throw err;
+    }
+
+    const hasMobile = (value) => cleanText(value, 40).replace(/\D/g, '').length >= 6;
+    const shuttleMissingMobile = body.items.some((item) =>
+      /^transfer-shared-/.test(item.id) && !hasMobile(item.details?.contact)
+    );
+    if (shuttleMissingMobile && !hasMobile(customerPhone)) {
+      return res.status(400).json({ error: language.ui.tx.errMobile });
     }
 
     if (!inquireIpLimit(clientIp(req)) || !recipientLimit(customerEmail.toLowerCase())) {
