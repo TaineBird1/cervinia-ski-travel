@@ -93,10 +93,14 @@ header{
 }
 .opt-btn:hover{border-color:var(--blue);}
 .opt-btn.active{background:var(--blue); border-color:var(--blue); color:#fff;}
+.opt-btn-stacked{display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left;}
+.opt-btn-hint{font-weight:500; font-size:0.72rem; line-height:1.3; opacity:0.82;}
+.opt-btn.active .opt-btn-hint{opacity:0.95;}
 .text-input{
   width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line);
   background:var(--bg-alt); font-family:inherit; font-size:0.94rem; color:var(--ink);
 }
+.pass-date-input{max-width:240px;}
 .text-input:focus{outline:2px solid var(--blue); background:rgba(247,249,251,.06);}
 
 .check-row{

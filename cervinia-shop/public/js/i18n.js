@@ -162,7 +162,10 @@
       },
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Airport Transfer — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pax)`,
       equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
-      pass: (tier, days, free) => `Ski Lift Pass — ${tier}, ${days}${free ? ' — Free (with adult pass)' : ''}`,
+      pass: (tier, days, free, firstSkiDay, fmtDate) => {
+        const base = `Ski Lift Pass — ${tier}, ${days}${free ? ' — Free (with adult pass)' : ''}`;
+        return firstSkiDay && fmtDate ? `${base} — First Ski Day: ${fmtDate(firstSkiDay)}` : base;
+      },
       lessonPrivate: (people, duration, season, time) =>
         `Private Lesson — ${people} people, ${duration} (${season === 'high' ? 'High Season' : `Low Season, ${time === 'lowAfternoon' ? 'Afternoon' : 'Morning'}`})`,
       lessonGroup: (label, season) => `${label} (${season === 'high' ? 'High Season' : 'Low Season'})`,
@@ -249,6 +252,13 @@
       cats: { stay: 'Stay', transfer: 'Transfer', equipment: 'Equipment', pass: 'Lift Pass', lessons: 'Lessons' },
       feeNote: (fee) => `+ ${fee} booking fee, added as a separate line when you add this to your basket.`,
       keyCardNote: (fee) => `Price includes a ${fee} key card charge (waived on free child passes).`,
+      passDobHints: {
+        'Senior (>65)': 'Born before 31/05/1962',
+        'Young (U24)': 'Born after 31/10/2002',
+        'Junior (U16)': 'Born after 31/10/2010',
+        'Child (U8)': 'Born after 31/10/2018'
+      },
+      passFirstSkiDayRequired: 'Please choose a First Ski Day.',
       errBasketEmpty: 'Your basket is empty.',
       errName: 'Please enter a name for the booking.',
       errEmail: 'Please enter a valid email address.',
@@ -302,7 +312,10 @@
       },
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Transfer aeroportuale — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pers.)`,
       equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
-      pass: (tier, days, free) => `Skipass — ${tier}, ${days}${free ? ' — gratis con skipass adulto' : ''}`,
+      pass: (tier, days, free, firstSkiDay, fmtDate) => {
+        const base = `Skipass — ${tier}, ${days}${free ? ' — gratis con skipass adulto' : ''}`;
+        return firstSkiDay && fmtDate ? `${base} — Primo giorno di sci: ${fmtDate(firstSkiDay)}` : base;
+      },
       lessonPrivate: (people, duration, season, time) =>
         `Lezione privata — ${people} ${Number(people) === 1 ? 'persona' : 'persone'}, ${duration.charAt(0).toLowerCase() + duration.slice(1)} (${season === 'high' ? 'alta stagione' : `bassa stagione, ${time === 'lowAfternoon' ? 'pomeriggio' : 'mattina'}`})`,
       lessonGroup: (label, season) => `${label} — ${season === 'high' ? 'alta stagione' : 'bassa stagione'}`,
@@ -388,6 +401,13 @@
       cats: { stay: 'Soggiorno', transfer: 'Transfer', equipment: 'Attrezzatura', pass: 'Skipass', lessons: 'Lezioni' },
       feeNote: (fee) => `+ ${fee} di quota di prenotazione, aggiunta come riga separata quando inserite il transfer nel carrello.`,
       keyCardNote: (fee) => `Il prezzo include ${fee} per la key card (non dovuti per gli skipass gratuiti dei bambini).`,
+      passDobHints: {
+        'Senior (>65)': 'Nato/a prima del 31/05/1962',
+        'Young (U24)': 'Nato/a dopo il 31/10/2002',
+        'Junior (U16)': 'Nato/a dopo il 31/10/2010',
+        'Child (U8)': 'Nato/a dopo il 31/10/2018'
+      },
+      passFirstSkiDayRequired: 'Scegliete il primo giorno di sci.',
       errBasketEmpty: 'Il carrello è vuoto.',
       errName: 'Inserite un nome per la richiesta.',
       errEmail: 'Inserite un indirizzo email valido.',
