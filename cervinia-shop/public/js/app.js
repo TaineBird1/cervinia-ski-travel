@@ -14,7 +14,7 @@
     basket: JSON.parse(localStorage.getItem('cervinia_basket') || '[]')
       .filter((item) => TRANSFER_BOOKING_FEE > 0 || !/^transfer-.+-fee$/.test(String(item && item.id))),
     equip: { catIndex: 0, itemIndex: 0, days: 1, people: 1 },
-    pass: { tierIndex: 0, days: 1, guests: 1, childFree: false },
+    pass: { tierIndex: 0, days: 1, guests: 1, childFree: false, firstSkiDay: null },
     lesson: {
       type: 'private',
       people: 1,
@@ -234,11 +234,51 @@
   }
 
   // ---------- Lift Passes ----------
+  // Season window for First Ski Day, matching the published 2026/27 rate card.
+  const PASS_SEASON_START = '2026-10-24';
+  const PASS_SEASON_END = '2027-05-02';
+
+  function isPassSeasonDate(dateStr) {
+    return Boolean(dateStr) && dateStr >= PASS_SEASON_START && dateStr <= PASS_SEASON_END;
+  }
+
+  function buildPassTierButtons(container, tiers, activeIndex, onClick) {
+    container.innerHTML = '';
+    const hints = U.passDobHints || {};
+    tiers.forEach((tier, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (i === activeIndex ? ' active' : '');
+      const hint = hints[tier];
+      if (hint) {
+        btn.classList.add('opt-btn-stacked');
+        const label = document.createElement('span');
+        label.className = 'opt-btn-label';
+        label.textContent = d(tier);
+        const hintEl = document.createElement('span');
+        hintEl.className = 'opt-btn-hint';
+        hintEl.textContent = hint;
+        btn.appendChild(label);
+        btn.appendChild(hintEl);
+      } else {
+        btn.textContent = d(tier);
+      }
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        onClick(i);
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function initPasses() {
     const tiers = state.pricing.liftPasses.tiers;
     const childTierIndex = tiers.indexOf('Child (U8)');
     const childFreeGroup = document.getElementById('passChildFreeGroup');
     const childFreeCheck = document.getElementById('passChildFreeCheck');
+    const firstSkiDayInput = document.getElementById('passFirstSkiDay');
+    const firstSkiDayRequired = document.getElementById('passFirstSkiDayRequired');
 
     function syncChildFreeVisibility() {
       const isChildTier = state.pass.tierIndex === childTierIndex;
@@ -249,7 +289,7 @@
       }
     }
 
-    buildButtons(document.getElementById('passTierBtns'), tiers.map(d), 0, (i) => {
+    buildPassTierButtons(document.getElementById('passTierBtns'), tiers, 0, (i) => {
       state.pass.tierIndex = i;
       syncChildFreeVisibility();
       updatePassPrice();
@@ -260,6 +300,18 @@
       state.pass.childFree = childFreeCheck.checked;
       updatePassPrice();
     });
+
+    if (firstSkiDayInput) {
+      firstSkiDayInput.min = PASS_SEASON_START;
+      firstSkiDayInput.max = PASS_SEASON_END;
+      firstSkiDayInput.addEventListener('change', () => {
+        const value = firstSkiDayInput.value;
+        state.pass.firstSkiDay = isPassSeasonDate(value) ? value : null;
+        if (firstSkiDayRequired) firstSkiDayRequired.style.display = 'none';
+        updatePassPrice();
+      });
+    }
+    if (firstSkiDayRequired) firstSkiDayRequired.textContent = U.passFirstSkiDayRequired;
 
     const dayKeys = sortedDayKeys(state.pricing.liftPasses.pricesByDays);
     buildButtons(
@@ -284,10 +336,15 @@
     document.getElementById('passAddBtn').addEventListener('click', () => {
       const unitPrice = currentPassUnitPrice();
       if (unitPrice == null) return;
+      if (!isPassSeasonDate(state.pass.firstSkiDay)) {
+        if (firstSkiDayRequired) firstSkiDayRequired.style.display = 'block';
+        if (firstSkiDayInput) firstSkiDayInput.focus();
+        return;
+      }
       const tierLabel = state.pricing.liftPasses.tiers[state.pass.tierIndex];
       addToBasket({
-        id: `pass-${state.pass.tierIndex}-${state.pass.days}${state.pass.childFree ? '-free' : ''}`,
-        name: L.names.pass(d(tierLabel), L.days(state.pass.days), state.pass.childFree),
+        id: `pass-${state.pass.tierIndex}-${state.pass.days}${state.pass.childFree ? '-free' : ''}-${state.pass.firstSkiDay}`,
+        name: L.names.pass(d(tierLabel), L.days(state.pass.days), state.pass.childFree, state.pass.firstSkiDay, L.fmtDate),
         unitPrice,
         qty: state.pass.guests
       });

@@ -17,6 +17,8 @@ const HOTELS_PATH = path.join(__dirname, '..', 'data', 'hotels.json');
 // constant in public/js/app.js, to a euro amount to bring a fee line back.)
 const TRANSFER_BOOKING_FEE = 0;
 const PASS_SURCHARGE = 2;
+const PASS_SEASON_START = '2026-10-24';
+const PASS_SEASON_END = '2027-05-02';
 const MAX_ITEMS = 40;
 const MAX_QTY = 50;
 const MAX_SUFFIX = 300;
@@ -135,11 +137,14 @@ function priceEquipment(pricing, id) {
 
 // ---------- lift passes ----------
 function pricePass(pricing, id) {
-  const m = id.match(/^pass-(\d+)-(\d+)(-free)?$/);
+  // Optional trailing date is the First Ski Day. Older baskets without it still price.
+  const m = id.match(/^pass-(\d+)-(\d+)(-free)?(?:-(\d{4}-\d{2}-\d{2}))?$/);
   if (!m) return null;
   const tierIndex = Number(m[1]);
   const days = Number(m[2]);
   const free = Boolean(m[3]);
+  const firstSkiDay = m[4] ? cleanDate(m[4]) : '';
+  if (m[4] && (!firstSkiDay || firstSkiDay < PASS_SEASON_START || firstSkiDay > PASS_SEASON_END)) return null;
   const tierLabel = pricing.liftPasses.tiers[tierIndex];
   if (!tierLabel) return null;
 
@@ -152,7 +157,7 @@ function pricePass(pricing, id) {
     if (base == null) return null;
     unitPrice = base + PASS_SURCHARGE;
   }
-  return { unitPrice, name: (P) => P.names.pass(P.d(tierLabel), P.days(days), free) };
+  return { unitPrice, name: (P) => P.names.pass(P.d(tierLabel), P.days(days), free, firstSkiDay, P.fmtDate) };
 }
 
 // ---------- lessons ----------
