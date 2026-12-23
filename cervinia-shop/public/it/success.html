@@ -34,9 +34,9 @@
     <div class="confirm-card" id="orderCard" style="display:none;"></div>
 
     <a href="#" class="download-btn" id="downloadBtn" style="display:none;">Scarica il preventivo (PDF)</a>
-    <div class="confirm-card" id="bankCard" style="display:none;"></div>
     <div class="confirm-card" id="paypalCard" style="display:none;"></div>
-    <p style="margin-top:20px; color:var(--slate); font-size:0.9rem;">Non è stato addebitato alcun pagamento. Vi abbiamo inviato via email una copia di questo preventivo: il nostro team locale verificherà la disponibilità e vi contatterà entro 24 ore.</p>
+    <div class="confirm-card" id="bankCard" style="display:none;"></div>
+    <p style="margin-top:20px; color:var(--slate); font-size:0.9rem;">Vi abbiamo inviato il preventivo via email. Per alloggio, transfer e lezioni vi contatteremo entro 24 ore. Skipass e noleggio attrezzatura non richiedono conferma.</p>
     <p style="margin-top:24px;"><a href="/shop/it/" style="color:var(--blue); font-weight:700;">← Torna al configuratore del viaggio</a></p>
   </div>
 
@@ -100,8 +100,8 @@
     if (!order.paypalUrl) return;
     const card = document.getElementById('paypalCard');
     card.innerHTML = `
-      <h3 style="margin-bottom:6px;">Oppure pagate con PayPal</h3>
-      <p style="color:var(--slate); font-size:0.88rem; margin-bottom:12px;">Una volta confermata la prenotazione potete pagare con PayPal. I pagamenti con PayPal comprendono una maggiorazione del ${order.paypalFeePercent}% (€${fmtMoney(order.paypalFee)}) per coprire la commissione di PayPal, quindi il totale con PayPal è €${fmtMoney(order.paypalAmount)}. Per evitare la maggiorazione, usate il bonifico bancario qui sopra per esattamente €${fmtMoney(order.total)}. L'importo è già inserito. Scegliete <strong>Beni e servizi</strong> e indicate il vostro riferimento <strong>${order.id}</strong> nella nota. Vi preghiamo di pagare solo dopo che avremo confermato la disponibilità e il prezzo finale.</p>
+      <h3 style="margin-bottom:6px;">Pagamento con PayPal</h3>
+      <p style="color:var(--slate); font-size:0.88rem; margin-bottom:12px;">I pagamenti con PayPal comprendono una maggiorazione del ${order.paypalFeePercent}% (€${fmtMoney(order.paypalFee)}) per coprire la commissione di PayPal, quindi il totale con PayPal è €${fmtMoney(order.paypalAmount)}. Per evitare la maggiorazione, usate il bonifico bancario qui sotto per esattamente €${fmtMoney(order.total)}. L'importo è già inserito. Scegliete <strong>Beni e servizi</strong> e indicate il vostro riferimento <strong>${order.id}</strong> nella nota. Attendete la conferma prima di pagare per alloggio, transfer o lezioni.</p>
       <a class="download-btn" style="background:#0070ba; margin-top:0;" href="${order.paypalUrl}" target="_blank" rel="noopener">Paga €${fmtMoney(order.paypalAmount)} con PayPal</a>
     `;
     card.style.display = 'block';
@@ -122,7 +122,7 @@
         const bankCard = document.getElementById('bankCard');
         bankCard.innerHTML = `
           <h3 style="margin-bottom:6px;">Preferite pagare con bonifico bancario?</h3>
-          <p style="color:var(--slate); font-size:0.88rem; margin-bottom:10px;">Una volta confermata la prenotazione potete pagare direttamente sul nostro conto. Pagate esattamente <strong>€${fmtMoney(order.total)}</strong>, l'importo del preventivo, senza costi aggiuntivi. Vi preghiamo di pagare solo dopo che avremo confermato la disponibilità e il prezzo finale.</p>
+          <p style="color:var(--slate); font-size:0.88rem; margin-bottom:10px;">Pagate esattamente <strong>€${fmtMoney(order.total)}</strong>, l'importo del preventivo, senza costi aggiuntivi. Attendete la conferma prima di pagare per alloggio, transfer o lezioni.</p>
         ` + rows.map(([label, value]) => `
           <div class="confirm-row"><span>${label}</span><strong style="text-align:right;">${value}</strong></div>
         `).join('');

@@ -146,9 +146,11 @@
       <h2>Noleggio attrezzatura</h2>
       <p class="section-sub">Noleggio scontato di sci e snowboard, con prezzi in base ai giorni di noleggio: listino 2026/27.</p>
 
+      <p class="tiny-note">Non serve conferma per skipass o noleggio attrezzatura.</p>
       <div class="config-group">
         <label class="config-label">Categoria</label>
         <div class="btn-group" id="equipCategoryBtns"></div>
+        <div class="btn-group" id="equipHelmetBtns"></div>
       </div>
       <div class="config-group">
         <label class="config-label">Articolo / livello</label>
@@ -157,6 +159,11 @@
       <div class="config-group">
         <label class="config-label">Numero di giorni</label>
         <div class="btn-group" id="equipDaysBtns"></div>
+      </div>
+      <div class="config-group">
+        <label class="config-label" for="equipFirstSkiDay">Primo giorno di sci</label>
+        <input type="date" class="text-input pass-date-input" id="equipFirstSkiDay" min="2026-10-24" max="2027-05-02" required>
+        <p class="tiny-note" id="equipFirstSkiDayHint"></p>
       </div>
       <div class="config-group">
         <label class="config-label">Numero di persone</label>
@@ -172,7 +179,7 @@
         <button class="add-btn" id="equipAddBtn">Aggiungi al carrello</button>
       </div>
       <p class="unavailable-note" id="equipUnavailable">Questa combinazione non è disponibile per questo numero di giorni: provate con un numero di giorni diverso.</p>
-      <p class="direct-note">Preferite prenotare direttamente l'attrezzatura? <a href="https://www.skiset.co.uk/partner/discountskis?utm_source=cerviniatravelservices&amp;utm_medium=website&amp;utm_campaign=equipment&amp;utm_content=shop" data-track="skiset" data-from="shop" target="_blank" rel="noopener sponsored">Prenotate con Skiset →</a></p>
+      <p class="direct-note">Preferite prenotare direttamente l'attrezzatura? <a href="https://www.skiset.co.uk/partner/discountskis/ski-resort/cervinia/shops/nol-ski?utm_source=cerviniatravelservices&amp;utm_medium=website&amp;utm_campaign=equipment&amp;utm_content=site-it" data-track="skiset" data-from="shop" target="_blank" rel="noopener sponsored">Prenota il noleggio sci in autonomia</a></p>
     </div>
   </section>
 
@@ -181,6 +188,7 @@
       <h2>Skipass</h2>
       <p class="section-sub" id="passSeasonNote">Skipass locale versante italiano: Breuil-Cervinia e Valtournenche.</p>
 
+      <p class="tiny-note">Non serve conferma per skipass o noleggio attrezzatura.</p>
       <div class="config-group">
         <label class="config-label">Titolare dello skipass</label>
         <div class="btn-group" id="passTierBtns"></div>
@@ -223,8 +231,16 @@
   <section class="cat-section" id="lessons">
     <div class="wrap">
       <h2>Lezioni di sci e snowboard</h2>
-      <p class="section-sub" id="lessonSeasonNote">Vi abbineremo al maestro di sci giusto.</p>
 
+      <p class="tiny-note">Prenotate in anticipo. Le lezioni sono soggette alla disponibilità dei maestri.</p>
+      <div class="config-group">
+        <span class="config-label" id="lessonDisciplineLabel">Disciplina</span>
+        <div class="btn-group" id="lessonDisciplineBtns" role="group" aria-labelledby="lessonDisciplineLabel"></div>
+      </div>
+      <div class="config-group">
+        <label class="config-label" for="lessonLevel">Livello</label>
+        <select class="text-input" id="lessonLevel"></select>
+      </div>
       <div class="config-group">
         <label class="config-label">Tipo di lezione</label>
         <div class="btn-group" id="lessonTypeBtns">
@@ -242,30 +258,13 @@
           <label class="config-label">Durata</label>
           <div class="btn-group" id="lessonDurationBtns"></div>
         </div>
-        <div class="config-group">
-          <label class="config-label">Stagione</label>
-          <div class="btn-group" id="lessonSeasonBtns">
-            <button type="button" class="opt-btn active" data-season="low">Bassa stagione</button>
-            <button type="button" class="opt-btn" data-season="high">Alta stagione</button>
-          </div>
-        </div>
-        <div class="config-group" id="lessonTimeGroup">
-          <label class="config-label">Orario</label>
-          <div class="btn-group" id="lessonTimeBtns"></div>
-        </div>
       </div>
 
       <div id="lessonGroupPanel" style="display:none;">
         <div class="config-group">
           <label class="config-label">Pacchetto</label>
           <div class="btn-group" id="lessonGroupOptionBtns"></div>
-        </div>
-        <div class="config-group">
-          <label class="config-label">Stagione</label>
-          <div class="btn-group" id="lessonGroupSeasonBtns">
-            <button type="button" class="opt-btn active" data-season="low">Bassa stagione</button>
-            <button type="button" class="opt-btn" data-season="high">Alta stagione</button>
-          </div>
+          <p class="tiny-note">Da 4 a 10 persone dello stesso livello per gruppo (da 4 a 9 per i bambini), da lunedì a venerdì dalle 10:00 alle 12:30.</p>
         </div>
         <div class="config-group">
           <label class="config-label">Partecipanti</label>

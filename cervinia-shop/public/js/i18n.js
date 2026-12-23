@@ -43,7 +43,9 @@
     'Adult Standard': 'Adulto standard',
     'Senior (>65)': 'Senior (over 65)',
     'Young (U24)': 'Giovane (under 24)',
-    'Junior (U16)': 'Junior (under 16)',
+    '5 days Adults / Children': '5 giorni adulti / bambini',
+    '3 days Snowboarding': '3 giorni snowboard',
+    'Junior (U17)': 'Junior (under 17)',
     'Child (U8)': 'Bambino (under 8)',
     'Season 24 Oct 2026 - 02 May 2027': 'Stagione dal 24 ott 2026 al 2 mag 2027',
     'Child (U8) ski free with an adult pass, or pay the listed price for a standalone pass. A Zermatt (international) upgrade can be purchased at the lift kiosk on the day, weather permitting.':
@@ -161,11 +163,14 @@
         return parts.join(' — ');
       },
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Airport Transfer — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pax)`,
-      equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
+      equipment: (cat, item, days, date, fmtDate) => `${cat} — ${item} — ${days}${date ? ` — First Ski Day: ${fmtDate(date)}` : ''}`,
+      lessonSelection: (name, discipline, level, choices) =>
+        discipline ? `${name} — ${choices[discipline]} — ${choices[level]}` : name,
       pass: (tier, days, free, firstSkiDay, fmtDate) => {
         const base = `Ski Lift Pass — ${tier}, ${days}${free ? ' — Free (with adult pass)' : ''}`;
         return firstSkiDay && fmtDate ? `${base} — First Ski Day: ${fmtDate(firstSkiDay)}` : base;
       },
+      lessonPrivateFlat: (people, duration) => `Private lesson — ${people} pax — ${duration}`,
       lessonPrivate: (people, duration, season, time) =>
         `Private Lesson — ${people} people, ${duration} (${season === 'high' ? 'High Season' : `Low Season, ${time === 'lowAfternoon' ? 'Afternoon' : 'Morning'}`})`,
       lessonGroup: (label, season) => `${label} (${season === 'high' ? 'High Season' : 'Low Season'})`,
@@ -249,13 +254,16 @@
       remove: 'Remove',
       fxNote: (cur, eur) => `${cur} shown for reference — your quote will be confirmed in euros (${eur} total).`,
       completeTrip: 'Complete your trip',
+      equipCategories: ['Set: Skis & Boots', 'Set: Snowboard & Boots', 'Skis', 'Snowboard', 'Ski Boots', 'Snowboard Boots'],
+      equipHelmets: ['Adult Helmet (Compulsory in Italy)', 'Junior Helmet (U11)'],
+      lessonChoices: { ski: 'Ski', snowboard: 'Snowboard', beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
       cats: { stay: 'Stay', transfer: 'Transfer', equipment: 'Equipment', pass: 'Lift Pass', lessons: 'Lessons' },
       feeNote: (fee) => `+ ${fee} booking fee, added as a separate line when you add this to your basket.`,
       keyCardNote: (fee) => `Price includes a ${fee} key card charge (waived on free child passes).`,
       passDobHints: {
         'Senior (>65)': 'Born before 31/05/1962',
         'Young (U24)': 'Born after 31/10/2002',
-        'Junior (U16)': 'Born after 31/10/2010',
+        'Junior (U17)': 'Born after 31/10/2010',
         'Child (U8)': 'Born after 31/10/2018'
       },
       passFirstSkiDayRequired: 'Please choose a First Ski Day.',
@@ -311,11 +319,14 @@
         return parts.join(' — ');
       },
       transferPrefix: (airport, typeLabel, dirLabel, guests) => `Transfer aeroportuale — ${airport} (${typeLabel}, ${dirLabel}, ${guests} pers.)`,
-      equipment: (cat, item, days) => `${cat} — ${item} — ${days}`,
+      equipment: (cat, item, days, date, fmtDate) => `${cat} — ${item} — ${days}${date ? ` — Primo giorno di sci: ${fmtDate(date)}` : ''}`,
+      lessonSelection: (name, discipline, level, choices) =>
+        discipline ? `${name} — ${choices[discipline]} — ${choices[level]}` : name,
       pass: (tier, days, free, firstSkiDay, fmtDate) => {
         const base = `Skipass — ${tier}, ${days}${free ? ' — gratis con skipass adulto' : ''}`;
         return firstSkiDay && fmtDate ? `${base} — Primo giorno di sci: ${fmtDate(firstSkiDay)}` : base;
       },
+      lessonPrivateFlat: (people, duration) => `Lezione privata — ${people} persone — ${duration}`,
       lessonPrivate: (people, duration, season, time) =>
         `Lezione privata — ${people} ${Number(people) === 1 ? 'persona' : 'persone'}, ${duration.charAt(0).toLowerCase() + duration.slice(1)} (${season === 'high' ? 'alta stagione' : `bassa stagione, ${time === 'lowAfternoon' ? 'pomeriggio' : 'mattina'}`})`,
       lessonGroup: (label, season) => `${label} — ${season === 'high' ? 'alta stagione' : 'bassa stagione'}`,
@@ -398,13 +409,16 @@
       remove: 'Rimuovi',
       fxNote: (cur, eur) => `Importi in ${cur} mostrati solo a titolo indicativo: il vostro preventivo sarà confermato in euro (totale ${eur}).`,
       completeTrip: 'Completate il vostro viaggio',
+      equipCategories: ['Set: sci e scarponi', 'Set: snowboard e scarponi', 'Sci', 'Snowboard', 'Scarponi da sci', 'Scarponi da snowboard'],
+      equipHelmets: ['Casco adulti (obbligatorio in Italia)', 'Casco bambini (U11)'],
+      lessonChoices: { ski: 'Sci', snowboard: 'Snowboard', beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzato' },
       cats: { stay: 'Soggiorno', transfer: 'Transfer', equipment: 'Attrezzatura', pass: 'Skipass', lessons: 'Lezioni' },
       feeNote: (fee) => `+ ${fee} di quota di prenotazione, aggiunta come riga separata quando inserite il transfer nel carrello.`,
       keyCardNote: (fee) => `Il prezzo include ${fee} per la key card (non dovuti per gli skipass gratuiti dei bambini).`,
       passDobHints: {
         'Senior (>65)': 'Nato/a prima del 31/05/1962',
         'Young (U24)': 'Nato/a dopo il 31/10/2002',
-        'Junior (U16)': 'Nato/a dopo il 31/10/2010',
+        'Junior (U17)': 'Nato/a dopo il 31/10/2010',
         'Child (U8)': 'Nato/a dopo il 31/10/2018'
       },
       passFirstSkiDayRequired: 'Scegliete il primo giorno di sci.',

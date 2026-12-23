@@ -761,7 +761,7 @@
       "Adult Standard",
       "Senior (>65)",
       "Young (U24)",
-      "Junior (U16)",
+      "Junior (U17)",
       "Child (U8)"
     ],
     "pricesByDays": {
@@ -860,7 +860,6 @@
     "notes": "Child (U8) ski free with an adult pass, or pay the listed price for a standalone pass. A Zermatt (international) upgrade can be purchased at the lift kiosk on the day, weather permitting."
   },
   "lessons": {
-    "seasonNote": "High Season: 06-08 Dec | 20 Dec-11 Jan | 14 Feb-01 Mar | 30 Mar-12 Apr. All other dates are Low Season.",
     "private": {
       "peopleOptions": [
         1,
@@ -878,151 +877,55 @@
       ],
       "rates": {
         "1": {
-          "2 hours": {
-            "lowMorning": 121,
-            "lowAfternoon": 116,
-            "high": 125
-          },
-          "3 hours": {
-            "lowMorning": 179,
-            "lowAfternoon": 158,
-            "high": 175
-          },
-          "4 hours": {
-            "lowMorning": 231,
-            "lowAfternoon": null,
-            "high": 230
-          },
-          "Full day": {
-            "lowMorning": 473,
-            "lowAfternoon": null,
-            "high": 450
-          }
+          "2 hours": 130,
+          "3 hours": 190,
+          "4 hours": 255,
+          "Full day": 500
         },
         "2": {
-          "2 hours": {
-            "lowMorning": 137,
-            "lowAfternoon": 121,
-            "high": 145
-          },
-          "3 hours": {
-            "lowMorning": 200,
-            "lowAfternoon": 179,
-            "high": 200
-          },
-          "4 hours": {
-            "lowMorning": 252,
-            "lowAfternoon": null,
-            "high": 260
-          },
-          "Full day": {
-            "lowMorning": 473,
-            "lowAfternoon": null,
-            "high": 500
-          }
+          "2 hours": 150,
+          "3 hours": 210,
+          "4 hours": 275,
+          "Full day": 500
         },
         "3": {
-          "2 hours": {
-            "lowMorning": 158,
-            "lowAfternoon": 137,
-            "high": 165
-          },
-          "3 hours": {
-            "lowMorning": 221,
-            "lowAfternoon": 200,
-            "high": 225
-          },
-          "4 hours": {
-            "lowMorning": 273,
-            "lowAfternoon": null,
-            "high": 290
-          },
-          "Full day": {
-            "lowMorning": 525,
-            "lowAfternoon": null,
-            "high": 550
-          }
+          "2 hours": 175,
+          "3 hours": 235,
+          "4 hours": 305,
+          "Full day": 550
         },
         "4": {
-          "2 hours": {
-            "lowMorning": 179,
-            "lowAfternoon": 158,
-            "high": 185
-          },
-          "3 hours": {
-            "lowMorning": 242,
-            "lowAfternoon": 221,
-            "high": 250
-          },
-          "4 hours": {
-            "lowMorning": 294,
-            "lowAfternoon": null,
-            "high": 320
-          },
-          "Full day": {
-            "lowMorning": 578,
-            "lowAfternoon": null,
-            "high": 600
-          }
+          "2 hours": 195,
+          "3 hours": 265,
+          "4 hours": 335,
+          "Full day": 600
         },
         "5": {
-          "2 hours": {
-            "lowMorning": 200,
-            "lowAfternoon": 179,
-            "high": null
-          },
-          "3 hours": {
-            "lowMorning": 263,
-            "lowAfternoon": 242,
-            "high": null
-          },
-          "4 hours": {
-            "lowMorning": 315,
-            "lowAfternoon": null,
-            "high": null
-          },
-          "Full day": {
-            "lowMorning": 630,
-            "lowAfternoon": null,
-            "high": null
-          }
+          "2 hours": 215,
+          "3 hours": 285,
+          "4 hours": 365,
+          "Full day": 650
         },
         "6": {
-          "2 hours": {
-            "lowMorning": 221,
-            "lowAfternoon": 200,
-            "high": null
-          },
-          "3 hours": {
-            "lowMorning": 284,
-            "lowAfternoon": 263,
-            "high": null
-          },
-          "4 hours": {
-            "lowMorning": 336,
-            "lowAfternoon": null,
-            "high": null
-          },
-          "Full day": {
-            "lowMorning": 683,
-            "lowAfternoon": null,
-            "high": null
-          }
+          "2 hours": 235,
+          "3 hours": 305,
+          "4 hours": 395,
+          "Full day": 700
         }
       }
     },
     "group": [
       {
-        "id": "group-3day",
-        "label": "Group Lesson \u2014 3 Days (Mon\u2013Fri 10:00\u201312:30)",
-        "low": 189,
-        "high": 205
+        "id": "group-5day",
+        "label": "5 days Adults / Children",
+        "discipline": "ski",
+        "price": 270
       },
       {
-        "id": "group-5day",
-        "label": "Group Lesson \u2014 5 Days (Mon\u2013Fri 10:00\u201312:30)",
-        "low": 210,
-        "high": 273
+        "id": "group-3day",
+        "label": "3 days Snowboarding",
+        "discipline": "snowboard",
+        "price": 195
       }
     ]
   }

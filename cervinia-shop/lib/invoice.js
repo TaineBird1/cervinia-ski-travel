@@ -195,7 +195,7 @@ function addBankBox(doc, order, S) {
   doc.x = LEFT;
 }
 
-// PayPal.me option under the bank-transfer box (only if a handle is configured).
+// PayPal.me option (only if a handle is configured).
 function addPayPalBox(doc, order, S) {
   const url = paypalUrl(order.total);
   if (!url) return;
@@ -222,8 +222,9 @@ function addPayPalBox(doc, order, S) {
 function addTermsPage(doc, order, S) {
   doc.addPage();
 
-  addBankBox(doc, order, S);
   addPayPalBox(doc, order, S);
+  doc.moveDown(0.4);
+  addBankBox(doc, order, S);
   doc.moveDown(0.6);
 
   doc.font('Helvetica-Bold').fontSize(13).fillColor(INK).text(S.exclTitle);

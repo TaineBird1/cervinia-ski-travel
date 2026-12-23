@@ -58,6 +58,7 @@ async function sendInvoiceEmail(order, pdfPath) {
         <p>${B.greeting}</p>
         <p>${B.intro}</p>
         <p>${B.estimate}</p>
+        ${payPalHtml}
         <p><strong>${B.bankIntro}</strong>${B.bankIntroRest(totalText)}</p>
         <table style="border-collapse:collapse;font-size:14px;margin:0 0 14px;">
           <tr><td style="padding:3px 16px 3px 0;color:#5b6b78;">${L.accountName}</td><td style="padding:3px 0;"><strong>${BANK.accountName}</strong></td></tr>
@@ -67,7 +68,6 @@ async function sendInvoiceEmail(order, pdfPath) {
           <tr><td style="padding:3px 16px 3px 0;color:#5b6b78;">${L.bic}</td><td style="padding:3px 0;">${BANK.bic}</td></tr>
           <tr><td style="padding:3px 16px 3px 0;color:#5b6b78;">${L.reference}</td><td style="padding:3px 0;"><strong>${esc(order.id)}</strong></td></tr>
         </table>
-        ${payPalHtml}
         <p>${B.attached}</p>
         <p>${B.questions} <a href="https://wa.me/393668794487">+39 366 879 4487</a></p>
         <p>${B.tagline}</p>

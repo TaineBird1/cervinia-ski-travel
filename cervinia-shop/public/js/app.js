@@ -19,10 +19,7 @@
       type: 'private',
       people: 1,
       duration: '2 hours',
-      season: 'low',
-      time: 'lowMorning',
       groupId: null,
-      groupSeason: 'low',
       groupGuests: 1
     },
     hotel: {
@@ -62,6 +59,25 @@
     .then((r) => r.json())
     .then((pricing) => {
       state.pricing = pricing;
+      // Saved seasonal lessons keep their IDs and use the current quote prices.
+      for (const item of state.basket) {
+        const privateLesson = item.id?.match(/^lesson-private-(\d+)-(.+)-(?:high|low)-(?:high|lowMorning|lowAfternoon)$/);
+        const groupLesson = item.id?.match(/^lesson-group-(.+)-(?:high|low)$/);
+        if (privateLesson) {
+          const [, people, duration] = privateLesson;
+          const price = pricing.lessons.private.rates[people]?.[duration];
+          if (typeof price === 'number') {
+            item.unitPrice = price;
+            item.name = L.names.lessonPrivateFlat(people, d(duration));
+          }
+        } else if (groupLesson) {
+          const group = pricing.lessons.group.find((entry) => entry.id === groupLesson[1]);
+          if (group) {
+            item.unitPrice = group.price;
+            item.name = d(group.label);
+          }
+        }
+      }
       initTransfers();
       initEquipment();
       initPasses();
@@ -156,14 +172,32 @@
 
   // ---------- Equipment ----------
   function initEquipment() {
-    const categories = state.pricing.equipment.categories;
-    buildButtons(document.getElementById('equipCategoryBtns'), categories.map(d), 0, (i) => {
-      state.equip.catIndex = i;
-      state.equip.itemIndex = 0;
+    const equipment = state.pricing.equipment;
+    const accessories = equipment.data['Ski Accessories'];
+    const categories = [
+      'Ski Set - Skis, Boots & Poles', 'Snowboard Set - Board & Boots',
+      'Skis and Poles', 'Snowboard', 'Ski Boots', 'Snowboard Boots'
+    ];
+    const categoryButtons = document.getElementById('equipCategoryBtns');
+    const helmetButtons = document.getElementById('equipHelmetBtns');
+    function selectEquipment(category, itemIndex, otherButtons) {
+      otherButtons.querySelectorAll('.opt-btn').forEach((button) => button.classList.remove('active'));
+      state.equip.catIndex = equipment.categories.indexOf(category);
+      state.equip.itemIndex = itemIndex;
       renderEquipItems();
       renderEquipDays();
       updateEquipPrice();
+    }
+    state.equip.catIndex = equipment.categories.indexOf(categories[0]);
+    buildButtons(categoryButtons, U.equipCategories, 0, (i) => selectEquipment(categories[i], 0, helmetButtons));
+    buildButtons(helmetButtons, U.equipHelmets, -1, (i) => {
+      const item = ['Helmet (Adult)', 'Helmet (Junior)'][i];
+      selectEquipment('Ski Accessories', accessories.items.indexOf(item), categoryButtons);
     });
+
+    const firstSkiDay = document.getElementById('equipFirstSkiDay');
+    document.getElementById('equipFirstSkiDayHint').textContent = U.passFirstSkiDayRequired;
+    firstSkiDay.addEventListener('change', updateEquipPrice);
 
     renderEquipItems();
     renderEquipDays();
@@ -179,12 +213,12 @@
 
     document.getElementById('equipAddBtn').addEventListener('click', () => {
       const price = currentEquipPrice();
-      if (price == null) return;
+      if (price == null || !isPassSeasonDate(firstSkiDay.value)) return;
       const cat = state.pricing.equipment.categories[state.equip.catIndex];
       const item = state.pricing.equipment.data[cat].items[state.equip.itemIndex];
       addToBasket({
-        id: `equip-${state.equip.catIndex}-${state.equip.itemIndex}-${state.equip.days}`,
-        name: L.names.equipment(d(cat), d(item), L.days(state.equip.days)),
+        id: `equip-${state.equip.catIndex}-${state.equip.itemIndex}-${state.equip.days}-${firstSkiDay.value}`,
+        name: L.names.equipment(d(cat), d(item), L.days(state.equip.days), firstSkiDay.value, L.fmtDate),
         unitPrice: price,
         qty: state.equip.people
       });
@@ -196,6 +230,12 @@
     const items = state.pricing.equipment.data[cat].items;
     buildButtons(document.getElementById('equipItemBtns'), items.map(d), state.equip.itemIndex, (i) => {
       state.equip.itemIndex = i;
+      if (cat === 'Ski Accessories') {
+        const helmets = ['Helmet (Adult)', 'Helmet (Junior)'];
+        document.querySelectorAll('#equipHelmetBtns button').forEach((button, index) => {
+          button.classList.toggle('active', items[i] === helmets[index]);
+        });
+      }
       updateEquipPrice();
     });
   }
@@ -222,13 +262,15 @@
     const price = currentEquipPrice();
     const addBtn = document.getElementById('equipAddBtn');
     const note = document.getElementById('equipUnavailable');
+    const hasDate = isPassSeasonDate(document.getElementById('equipFirstSkiDay').value);
+    document.getElementById('equipFirstSkiDayHint').hidden = hasDate;
     if (price == null) {
       document.getElementById('equipPrice').textContent = '—';
       addBtn.disabled = true;
       note.style.display = 'block';
     } else {
       document.getElementById('equipPrice').textContent = fmt(price * state.equip.people);
-      addBtn.disabled = false;
+      addBtn.disabled = !hasDate;
       note.style.display = 'none';
     }
   }
@@ -370,7 +412,22 @@
 
   // ---------- Lessons ----------
   function initLessons() {
-    document.getElementById('lessonSeasonNote').textContent = d(state.pricing.lessons.seasonNote || '');
+    const disciplines = ['ski', 'snowboard'];
+    const levels = ['beginner', 'intermediate', 'advanced'];
+    let discipline = disciplines[0];
+    const level = document.getElementById('lessonLevel');
+    const disciplineButtons = document.getElementById('lessonDisciplineBtns');
+    buildButtons(disciplineButtons, disciplines.map((key) => U.lessonChoices[key]), 0, (index) => {
+      discipline = disciplines[index];
+      renderGroupOptions();
+      updateLessonPrice();
+      disciplineButtons.querySelectorAll('button').forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index));
+      });
+    });
+    disciplineButtons.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === 0)));
+    levels.forEach((key) => level.add(new Option(U.lessonChoices[key], key)));
+
 
     const typeBtns = document.getElementById('lessonTypeBtns');
     typeBtns.querySelectorAll('.opt-btn').forEach((btn) => {
@@ -388,45 +445,24 @@
     const people = state.pricing.lessons.private.peopleOptions;
     buildButtons(document.getElementById('lessonPeopleBtns'), people.map((p) => U.people(p)), 0, (i) => {
       state.lesson.people = people[i];
-      renderLessonTimes();
       updateLessonPrice();
     });
 
     const durations = state.pricing.lessons.private.durations;
     buildButtons(document.getElementById('lessonDurationBtns'), durations.map(d), 0, (i) => {
       state.lesson.duration = durations[i];
-      renderLessonTimes();
       updateLessonPrice();
     });
 
-    document.getElementById('lessonSeasonBtns').querySelectorAll('.opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('lessonSeasonBtns').querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.lesson.season = btn.dataset.season;
-        renderLessonTimes();
+    function renderGroupOptions() {
+      const options = state.pricing.lessons.group.filter((group) => group.discipline === discipline);
+      state.lesson.groupId = options[0]?.id;
+      buildButtons(document.getElementById('lessonGroupOptionBtns'), options.map((group) => d(group.label)), 0, (i) => {
+        state.lesson.groupId = options[i].id;
         updateLessonPrice();
       });
-    });
-
-    renderLessonTimes();
-
-    // Group panel
-    const groupOptions = state.pricing.lessons.group;
-    buildButtons(document.getElementById('lessonGroupOptionBtns'), groupOptions.map((g) => d(g.label)), 0, (i) => {
-      state.lesson.groupId = groupOptions[i].id;
-      updateLessonPrice();
-    });
-    state.lesson.groupId = groupOptions[0]?.id;
-
-    document.getElementById('lessonGroupSeasonBtns').querySelectorAll('.opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.getElementById('lessonGroupSeasonBtns').querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.lesson.groupSeason = btn.dataset.season;
-        updateLessonPrice();
-      });
-    });
+    }
+    renderGroupOptions();
 
     setupStepper(
       document.getElementById('lessonGroupGuestsStepper'),
@@ -441,8 +477,8 @@
         const price = currentPrivateLessonPrice();
         if (price == null) return;
         addToBasket({
-          id: `lesson-private-${state.lesson.people}-${state.lesson.duration}-${state.lesson.season}-${state.lesson.time}`,
-          name: L.names.lessonPrivate(state.lesson.people, d(state.lesson.duration), state.lesson.season, state.lesson.time),
+          id: `lesson-private-${state.lesson.people}-${state.lesson.duration}-flat-${discipline}-${level.value}`,
+          name: L.names.lessonSelection(L.names.lessonPrivateFlat(state.lesson.people, d(state.lesson.duration)), discipline, level.value, U.lessonChoices),
           unitPrice: price,
           qty: 1
         });
@@ -451,8 +487,8 @@
         if (price == null) return;
         const g = state.pricing.lessons.group.find((g) => g.id === state.lesson.groupId);
         addToBasket({
-          id: `lesson-group-${g.id}-${state.lesson.groupSeason}`,
-          name: L.names.lessonGroup(d(g.label), state.lesson.groupSeason),
+          id: `lesson-group-${g.id}-flat-${discipline}-${level.value}`,
+          name: L.names.lessonSelection(d(g.label), discipline, level.value, U.lessonChoices),
           unitPrice: price / state.lesson.groupGuests,
           qty: state.lesson.groupGuests
         });
@@ -460,49 +496,14 @@
     });
   }
 
-  function renderLessonTimes() {
-    const rates = state.pricing.lessons.private.rates[String(state.lesson.people)];
-    const durationRates = rates ? rates[state.lesson.duration] : null;
-    const timeGroup = document.getElementById('lessonTimeGroup');
-
-    if (state.lesson.season === 'high' || !durationRates) {
-      timeGroup.style.display = 'none';
-      state.lesson.time = 'high';
-      return;
-    }
-
-    const options = [];
-    if (durationRates.lowMorning != null) options.push({ key: 'lowMorning', label: U.morning });
-    if (durationRates.lowAfternoon != null) options.push({ key: 'lowAfternoon', label: U.afternoon });
-
-    if (options.length === 0) {
-      timeGroup.style.display = 'none';
-      return;
-    }
-    timeGroup.style.display = 'block';
-    if (!options.find((o) => o.key === state.lesson.time)) {
-      state.lesson.time = options[0].key;
-    }
-    buildButtons(
-      document.getElementById('lessonTimeBtns'),
-      options.map((o) => o.label),
-      options.findIndex((o) => o.key === state.lesson.time),
-      (i) => { state.lesson.time = options[i].key; updateLessonPrice(); }
-    );
-  }
-
   function currentPrivateLessonPrice() {
-    const rates = state.pricing.lessons.private.rates[String(state.lesson.people)];
-    const durationRates = rates ? rates[state.lesson.duration] : null;
-    if (!durationRates) return null;
-    if (state.lesson.season === 'high') return durationRates.high;
-    return durationRates[state.lesson.time];
+    return state.pricing.lessons.private.rates[state.lesson.people]?.[state.lesson.duration];
   }
 
   function currentGroupLessonPrice() {
     const g = state.pricing.lessons.group.find((g) => g.id === state.lesson.groupId);
     if (!g) return null;
-    const per = state.lesson.groupSeason === 'high' ? g.high : g.low;
+    const per = g.price;
     return per == null ? null : per * state.lesson.groupGuests;
   }
 

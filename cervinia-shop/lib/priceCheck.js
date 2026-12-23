@@ -123,16 +123,18 @@ function priceTransfer(pricing, id, clientName, L, rawDetails) {
 
 // ---------- equipment ----------
 function priceEquipment(pricing, id) {
-  const m = id.match(/^equip-(\d+)-(\d+)-(\d+)$/);
+  const m = id.match(/^equip-(\d+)-(\d+)-(\d+)(?:-(\d{4}-\d{2}-\d{2}))?$/);
   if (!m) return null;
   const [catIndex, itemIndex, days] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const firstSkiDay = m[4] ? cleanDate(m[4]) : '';
+  if (m[4] && (!firstSkiDay || firstSkiDay < PASS_SEASON_START || firstSkiDay > PASS_SEASON_END)) return null;
   const cat = pricing.equipment.categories[catIndex];
   const group = cat && pricing.equipment.data[cat];
   const item = group && group.items[itemIndex];
   const row = group && group.pricesByDays[String(days)];
   const price = row ? row[itemIndex] : null;
   if (item == null || price == null) return null;
-  return { unitPrice: price, name: (P) => P.names.equipment(P.d(cat), P.d(item), P.days(days)) };
+  return { unitPrice: price, name: (P) => P.names.equipment(P.d(cat), P.d(item), P.days(days), firstSkiDay, P.fmtDate) };
 }
 
 // ---------- lift passes ----------
@@ -162,24 +164,25 @@ function pricePass(pricing, id) {
 
 // ---------- lessons ----------
 function priceLesson(pricing, id) {
-  let m = id.match(/^lesson-private-(\d+)-(.+)-(high|low)-(high|lowMorning|lowAfternoon)$/);
-  if (m) {
-    const [people, duration, season, time] = [m[1], m[2], m[3], m[4]];
-    const rates = pricing.lessons.private.rates[people];
-    const durationRates = rates ? rates[duration] : null;
-    if (!durationRates) return null;
-    const unitPrice = season === 'high' ? durationRates.high : durationRates[time];
-    if (unitPrice == null) return null;
-    return { unitPrice, name: (P) => P.names.lessonPrivate(people, P.d(duration), season, time) };
+  // Older seasonal IDs still resolve to the matching package at the current rate.
+  const privateMatch = id.match(/^lesson-private-(\d+)-(.+)-(?:flat-(ski|snowboard)-(beginner|intermediate|advanced)|(?:high|low)-(?:high|lowMorning|lowAfternoon)(?:-(ski|snowboard)-(beginner|intermediate|advanced))?)$/);
+  if (privateMatch) {
+    const [, people, duration, discipline, level, legacyDiscipline, legacyLevel] = privateMatch;
+    const unitPrice = pricing.lessons.private.rates[people]?.[duration];
+    if (typeof unitPrice !== 'number') return null;
+    return { unitPrice, name: (P) => P.names.lessonSelection(
+      P.names.lessonPrivateFlat(people, P.d(duration)), discipline || legacyDiscipline, level || legacyLevel, P.ui.lessonChoices
+    ) };
   }
 
-  m = id.match(/^lesson-group-(.+)-(high|low)$/);
-  if (m) {
-    const group = pricing.lessons.group.find((g) => g.id === m[1]);
-    if (!group) return null;
-    const unitPrice = m[2] === 'high' ? group.high : group.low;
-    if (unitPrice == null) return null;
-    return { unitPrice, name: (P) => P.names.lessonGroup(P.d(group.label), m[2]) };
+  const groupMatch = id.match(/^lesson-group-(.+)-(?:flat-(ski|snowboard)-(beginner|intermediate|advanced)|(?:high|low)(?:-(ski|snowboard)-(beginner|intermediate|advanced))?)$/);
+  if (groupMatch) {
+    const [, groupId, discipline, level, legacyDiscipline, legacyLevel] = groupMatch;
+    const group = pricing.lessons.group.find((entry) => entry.id === groupId);
+    if (!group || (discipline && discipline !== group.discipline)) return null;
+    return { unitPrice: group.price, name: (P) => P.names.lessonSelection(
+      P.d(group.label), discipline || legacyDiscipline, level || legacyLevel, P.ui.lessonChoices
+    ) };
   }
   return null;
 }
