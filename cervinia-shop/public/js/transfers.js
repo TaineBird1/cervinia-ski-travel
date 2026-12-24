@@ -13,7 +13,7 @@
   let ctx = null; // set by init(): { L, pricing, fee, times, fmt, fmtEur, currency, getBasket, addToBasket, prefill }
   let L, T, d;
   let root = null;
-  const S = { direction: 'return', airport: null, guests: 2, arrival: '', returnDate: '', choice: null };
+  const S = { direction: 'return', airport: null, guests: 0, arrival: '', returnDate: '', choice: null };
   const els = {};
   let luggage = null;
   let equipment = null;
@@ -51,7 +51,7 @@
   }
   function basePrice(type, airport) {
     const o = option(type, airport);
-    if (!o) return null;
+    if (!o || !S.guests) return null;
     const p = type === 'shared' ? (o.pricesByPax || {})[String(S.guests)] : (S.guests <= 2 ? o.price1to2 : o.price3to8);
     return p == null ? null : p;
   }
@@ -209,7 +209,7 @@
       'Choice', 'Change', 'Hp', 'AFlight', 'ATime', 'RFlight', 'RTime', 'SharedNote', 'Stay', 'Name', 'Email', 'Mobile',
       'Total', 'Fx', 'BasketNote', 'Submit', 'AddTrip', 'Error'].forEach((k) => { els[k.charAt(0).toLowerCase() + k.slice(1)] = $(`tx${k}`); });
 
-    wireStepper($('txGuestsStepper'), 1, MAX_GUESTS, S.guests, (v) => { S.guests = v; update(); });
+    wireStepper($('txGuestsStepper'), 0, MAX_GUESTS, S.guests, (v) => { S.guests = v; update(); });
     luggage = wireStepper($('txLuggage'), 0, MAX_GUESTS, 0);
     equipment = wireStepper($('txEquipment'), 0, MAX_GUESTS, 0);
 
@@ -358,7 +358,7 @@
 
   function priceBlock(total, transfer) {
     const wrap = el('div', 'tx-pricebox');
-    wrap.append(el('div', 'tx-price', ctx.fmt(total)), el('p', 'tx-allin', T.allIn(S.guests)));
+    wrap.append(el('div', 'tx-price', ctx.fmt(total)), el('p', 'tx-allin', S.guests ? T.allIn(S.guests) : T.selectGuests));
     // The "transfer + booking fee" breakdown only appears if a fee is ever charged again.
     if (ctx.fee > 0) wrap.append(el('p', 'tx-break', T.breakdown(ctx.fmt(transfer), ctx.fmt(ctx.fee))));
     if (ctx.currency() !== 'EUR') wrap.append(el('p', 'tx-break', T.euroNote(ctx.fmtEur(total))));
@@ -369,6 +369,7 @@
     const selected = S.choice === type;
     const b = el('button', `tx-btn ${accent ? 'tx-btn--accent' : 'tx-btn--ghost'} tx-btn--wide`, selected ? T.selected : label);
     b.type = 'button';
+    b.disabled = !S.guests;
     b.addEventListener('click', () => choose(type));
     return b;
   }
@@ -392,7 +393,7 @@
       el('p', 'tx-results-sum', T.summary(shortName(S.airport), L.directionLabel(S.direction), S.guests, S.direction)));
 
     const status = sharedStatus();
-    const sharedTotal = totalPrice('shared');
+    const sharedTotal = S.guests ? totalPrice('shared') : 0;
     // The private transfer is booked with our partner, so no private price is
     // shown here and there is nothing to compare the shared price against
     // (no "best value" tags).

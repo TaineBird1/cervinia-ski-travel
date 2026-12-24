@@ -13,14 +13,14 @@
     // A fee line left in an older saved basket is dropped when there is no fee.
     basket: JSON.parse(localStorage.getItem('cervinia_basket') || '[]')
       .filter((item) => TRANSFER_BOOKING_FEE > 0 || !/^transfer-.+-fee$/.test(String(item && item.id))),
-    equip: { catIndex: 0, itemIndex: 0, days: 1, people: 1 },
-    pass: { tierIndex: 0, days: 1, guests: 1, firstSkiDay: null },
+    equip: { catIndex: 0, itemIndex: 0, days: 1, people: 0 },
+    pass: { tierIndex: 0, days: 1, guests: 0, firstSkiDay: null },
     lesson: {
       type: 'private',
-      people: 1,
+      people: 0,
       duration: '2 hours',
       groupId: null,
-      groupGuests: 1
+      groupGuests: 0
     },
     hotel: {
       name: null, roomIndex: 0, guests: 1, children: 0, childRateIndexes: [],
@@ -244,7 +244,7 @@
     return Object.keys(obj).sort((a, b) => Number(a) - Number(b));
   }
 
-  function setupStepper(el, valueEl, onChange, min = 1, max = 20, initial = 1) {
+  function setupStepper(el, valueEl, onChange, min = 0, max = 20, initial = min) {
     let value = initial;
     valueEl.textContent = value;
     function setValue(v) {
@@ -326,7 +326,7 @@
       document.getElementById('equipPeopleStepper'),
       document.getElementById('equipPeopleValue'),
       (v) => { state.equip.people = v; updateEquipPrice(); },
-      1,
+      0,
       10
     );
 
@@ -388,7 +388,7 @@
       note.style.display = 'block';
     } else {
       document.getElementById('equipPrice').textContent = fmt(price * state.equip.people);
-      addBtn.disabled = false;
+      addBtn.disabled = state.equip.people === 0;
       note.style.display = 'none';
     }
   }
@@ -504,7 +504,7 @@
     const total = unit == null ? null : unit * state.pass.guests;
     document.getElementById('passPrice').textContent =
       total == null ? '—' : fmt(total);
-    document.getElementById('passAddBtn').disabled = total == null;
+    document.getElementById('passAddBtn').disabled = total == null || !state.pass.guests;
   }
 
   // ---------- Lessons ----------
@@ -539,7 +539,7 @@
 
     // Private panel
     const people = state.pricing.lessons.private.peopleOptions;
-    buildButtons(document.getElementById('lessonPeopleBtns'), people.map((p) => U.people(p)), 0, (i) => {
+    buildButtons(document.getElementById('lessonPeopleBtns'), people.map((p) => U.people(p)), -1, (i) => {
       state.lesson.people = people[i];
       updateLessonPrice();
     });
@@ -607,6 +607,13 @@
   function updateLessonPrice() {
     const note = document.getElementById('lessonUnavailable');
     const addBtn = document.getElementById('lessonAddBtn');
+    const count = state.lesson.type === 'private' ? state.lesson.people : state.lesson.groupGuests;
+    if (!count) {
+      document.getElementById('lessonPrice').textContent = fmt(0);
+      addBtn.disabled = true;
+      note.style.display = 'none';
+      return;
+    }
     let total = null;
 
     if (state.lesson.type === 'private') {
