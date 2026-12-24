@@ -171,6 +171,8 @@
   }
 
   // ---------- Equipment ----------
+  const helmetItems = ['Helmet (Adult)', 'Helmet (Junior)'];
+
   function initEquipment() {
     const equipment = state.pricing.equipment;
     const accessories = equipment.data['Ski Accessories'];
@@ -190,19 +192,8 @@
     }
     state.equip.catIndex = equipment.categories.indexOf(categories[0]);
     buildButtons(categoryButtons, U.equipCategories, 0, (i) => selectEquipment(categories[i], 0, helmetButtons));
-    buildButtons(helmetButtons, U.equipHelmets, -1, (i) => {
-      const item = ['Helmet (Adult)', 'Helmet (Junior)'][i];
-      selectEquipment('Ski Accessories', accessories.items.indexOf(item), categoryButtons);
-    });
-
-    helmetButtons.querySelectorAll('button').forEach((button) => {
-      const [title, hint] = button.textContent.split(' (');
-      button.classList.add('opt-btn-stacked');
-      button.textContent = title;
-      const subtitle = document.createElement('span');
-      subtitle.className = 'opt-btn-hint';
-      subtitle.textContent = hint.slice(0, -1);
-      button.appendChild(subtitle);
+    buildButtons(helmetButtons, [U.helmet], -1, () => {
+      selectEquipment('Ski Accessories', accessories.items.indexOf(helmetItems[0]), categoryButtons);
     });
 
     const firstSkiDay = document.getElementById('equipFirstSkiDay');
@@ -237,14 +228,15 @@
   function renderEquipItems() {
     const cat = state.pricing.equipment.categories[state.equip.catIndex];
     const items = state.pricing.equipment.data[cat].items;
-    buildButtons(document.getElementById('equipItemBtns'), items.map(d), state.equip.itemIndex, (i) => {
-      state.equip.itemIndex = i;
-      if (cat === 'Ski Accessories') {
-        const helmets = ['Helmet (Adult)', 'Helmet (Junior)'];
-        document.querySelectorAll('#equipHelmetBtns button').forEach((button, index) => {
-          button.classList.toggle('active', items[i] === helmets[index]);
-        });
-      }
+    const helmets = cat === 'Ski Accessories';
+    const choices = helmets ? helmetItems : items;
+    const container = document.getElementById('equipItemBtns');
+    const label = container.previousElementSibling;
+    if (!label.dataset.original) label.dataset.original = label.textContent;
+    label.textContent = helmets ? U.helmet : label.dataset.original;
+    const selected = choices.indexOf(items[state.equip.itemIndex]);
+    buildButtons(container, helmets ? U.equipHelmets : items.map(d), selected, (i) => {
+      state.equip.itemIndex = items.indexOf(choices[i]);
       updateEquipPrice();
     });
   }
