@@ -14,7 +14,7 @@
     basket: JSON.parse(localStorage.getItem('cervinia_basket') || '[]')
       .filter((item) => TRANSFER_BOOKING_FEE > 0 || !/^transfer-.+-fee$/.test(String(item && item.id))),
     equip: { catIndex: 0, itemIndex: 0, days: 1, people: 1 },
-    pass: { tierIndex: 0, days: 1, guests: 1, childFree: false, firstSkiDay: null },
+    pass: { tierIndex: 0, days: 1, guests: 1, firstSkiDay: null },
     lesson: {
       type: 'private',
       people: 1,
@@ -59,8 +59,30 @@
     .then((r) => r.json())
     .then((pricing) => {
       state.pricing = pricing;
-      // Saved seasonal lessons keep their IDs and use the current quote prices.
+      // Refresh saved quotes against the current rate sheet, including legacy IDs.
       for (const item of state.basket) {
+        const hire = item.id?.match(/^equip-(\d+)-(\d+)-(\d+)(?:-(\d{4}-\d{2}-\d{2}))?$/);
+        const pass = item.id?.match(/^pass-(\d+)-(\d+)(?:-free)?(?:-(\d{4}-\d{2}-\d{2}))?$/);
+        if (hire) {
+          const [, category, index, days, date] = hire;
+          const cat = pricing.equipment.categories[category];
+          const group = pricing.equipment.data[cat];
+          const price = group?.pricesByDays[days]?.[index];
+          if (typeof price === 'number') {
+            item.unitPrice = price;
+            item.name = L.names.equipment(d(cat), d(group.items[index]), L.days(Number(days)), date, L.fmtDate);
+          }
+          continue;
+        }
+        if (pass) {
+          const [, tier, days, date] = pass;
+          const base = pricing.liftPasses.pricesByDays[days]?.[tier];
+          if (typeof base === 'number') {
+            item.unitPrice = base + PASS_KEY_CARD_FEE;
+            item.name = L.names.pass(d(pricing.liftPasses.tiers[tier]), L.days(Number(days)), base === 0, date, L.fmtDate);
+          }
+          continue;
+        }
         const privateLesson = item.id?.match(/^lesson-private-(\d+)-(.+)-(?:high|low)-(?:high|lowMorning|lowAfternoon)$/);
         const groupLesson = item.id?.match(/^lesson-group-(.+)-(?:high|low)$/);
         if (privateLesson) {
@@ -315,30 +337,11 @@
 
   function initPasses() {
     const tiers = state.pricing.liftPasses.tiers;
-    const childTierIndex = tiers.indexOf('Child (U8)');
-    const childFreeGroup = document.getElementById('passChildFreeGroup');
-    const childFreeCheck = document.getElementById('passChildFreeCheck');
     const firstSkiDayInput = document.getElementById('passFirstSkiDay');
     const firstSkiDayRequired = document.getElementById('passFirstSkiDayRequired');
 
-    function syncChildFreeVisibility() {
-      const isChildTier = state.pass.tierIndex === childTierIndex;
-      childFreeGroup.style.display = isChildTier ? 'block' : 'none';
-      if (!isChildTier) {
-        state.pass.childFree = false;
-        childFreeCheck.checked = false;
-      }
-    }
-
     buildPassTierButtons(document.getElementById('passTierBtns'), tiers, 0, (i) => {
       state.pass.tierIndex = i;
-      syncChildFreeVisibility();
-      updatePassPrice();
-    });
-    syncChildFreeVisibility();
-
-    childFreeCheck.addEventListener('change', () => {
-      state.pass.childFree = childFreeCheck.checked;
       updatePassPrice();
     });
 
@@ -384,28 +387,26 @@
       }
       const tierLabel = state.pricing.liftPasses.tiers[state.pass.tierIndex];
       addToBasket({
-        id: `pass-${state.pass.tierIndex}-${state.pass.days}${state.pass.childFree ? '-free' : ''}-${state.pass.firstSkiDay}`,
-        name: L.names.pass(d(tierLabel), L.days(state.pass.days), state.pass.childFree, state.pass.firstSkiDay, L.fmtDate),
+        id: `pass-${state.pass.tierIndex}-${state.pass.days}-${state.pass.firstSkiDay}`,
+        name: L.names.pass(d(tierLabel), L.days(state.pass.days), unitPrice === PASS_KEY_CARD_FEE, state.pass.firstSkiDay, L.fmtDate),
         unitPrice,
         qty: state.pass.guests
       });
     });
   }
 
-  const PASS_SURCHARGE = 2;
 
   function currentPassUnitPrice() {
-    if (state.pass.childFree) return 0;
     const row = state.pricing.liftPasses.pricesByDays[String(state.pass.days)];
     const base = row ? row[state.pass.tierIndex] : null;
-    return base == null ? null : base + PASS_SURCHARGE;
+    return base == null ? null : base + PASS_KEY_CARD_FEE;
   }
 
   function updatePassPrice() {
     const unit = currentPassUnitPrice();
     const total = unit == null ? null : unit * state.pass.guests;
     document.getElementById('passPrice').textContent =
-      total == null ? '—' : state.pass.childFree ? U.free : fmt(total);
+      total == null ? '—' : fmt(total);
     document.getElementById('passAddBtn').disabled = total == null;
   }
 

@@ -46,10 +46,11 @@
     '5 days Adults / Children': '5 giorni adulti / bambini',
     '3 days Snowboarding': '3 giorni snowboard',
     'Junior (U17)': 'Junior (under 17)',
+    'Over 80': 'Oltre 80 anni',
     'Child (U8)': 'Bambino (under 8)',
     'Season 24 Oct 2026 - 02 May 2027': 'Stagione dal 24 ott 2026 al 2 mag 2027',
-    'Child (U8) ski free with an adult pass, or pay the listed price for a standalone pass. A Zermatt (international) upgrade can be purchased at the lift kiosk on the day, weather permitting.':
-      "I bambini (under 8) sciano gratis con uno skipass adulto, oppure pagano il prezzo indicato per uno skipass individuale. L'estensione allo skipass internazionale (Zermatt) si può acquistare alla biglietteria degli impianti il giorno stesso, compatibilmente con le condizioni meteo.",
+    'The optional Zermatt upgrade costs €53 per day at the lift kiosk, weather permitting.':
+      "L’estensione facoltativa per Zermatt costa 53 € al giorno alla biglietteria degli impianti, meteo permettendo.",
     // lessons
     'High Season: 06-08 Dec | 20 Dec-11 Jan | 14 Feb-01 Mar | 30 Mar-12 Apr. All other dates are Low Season.':
       'Alta stagione: 6-8 dic | 20 dic-11 gen | 14 feb-1 mar | 30 mar-12 apr. Tutte le altre date rientrano nella bassa stagione.',
@@ -167,7 +168,7 @@
       lessonSelection: (name, discipline, level, choices) =>
         discipline ? `${name} — ${choices[discipline]} — ${choices[level]}` : name,
       pass: (tier, days, free, firstSkiDay, fmtDate) => {
-        const base = `Ski Lift Pass — ${tier}, ${days}${free ? ' — Free (with adult pass)' : ''}`;
+        const base = `Ski Lift Pass — ${tier}, ${days}${free ? ' — Keycard only' : ''}`;
         return firstSkiDay && fmtDate ? `${base} — First Ski Day: ${fmtDate(firstSkiDay)}` : base;
       },
       lessonPrivateFlat: (people, duration) => `Private lesson — ${people} pax — ${duration}`,
@@ -259,12 +260,13 @@
       lessonChoices: { ski: 'Ski', snowboard: 'Snowboard', beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
       cats: { stay: 'Stay', transfer: 'Transfer', equipment: 'Equipment', pass: 'Lift Pass', lessons: 'Lessons' },
       feeNote: (fee) => `+ ${fee} booking fee, added as a separate line when you add this to your basket.`,
-      keyCardNote: (fee) => `Price includes a ${fee} key card charge (waived on free child passes).`,
+      keyCardNote: (fee) => `Prices include a ${fee} keycard. Children under 8 and those over 80 pay only for the keycard.`,
       passDobHints: {
         'Senior (>65)': 'Born before 31/05/1962',
         'Young (U24)': 'Born after 31/10/2002',
         'Junior (U17)': 'Born after 31/10/2010',
-        'Child (U8)': 'Born after 31/10/2018'
+        'Child (U8)': 'Born after 31/10/2018',
+        'Over 80': 'Born before 01/11/1946'
       },
       passFirstSkiDayRequired: 'Please choose a First Ski Day.',
       errBasketEmpty: 'Your basket is empty.',
@@ -323,7 +325,7 @@
       lessonSelection: (name, discipline, level, choices) =>
         discipline ? `${name} — ${choices[discipline]} — ${choices[level]}` : name,
       pass: (tier, days, free, firstSkiDay, fmtDate) => {
-        const base = `Skipass — ${tier}, ${days}${free ? ' — gratis con skipass adulto' : ''}`;
+        const base = `Skipass — ${tier}, ${days}${free ? ' — solo key card' : ''}`;
         return firstSkiDay && fmtDate ? `${base} — Primo giorno di sci: ${fmtDate(firstSkiDay)}` : base;
       },
       lessonPrivateFlat: (people, duration) => `Lezione privata — ${people} persone — ${duration}`,
@@ -414,12 +416,13 @@
       lessonChoices: { ski: 'Sci', snowboard: 'Snowboard', beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzato' },
       cats: { stay: 'Soggiorno', transfer: 'Transfer', equipment: 'Attrezzatura', pass: 'Skipass', lessons: 'Lezioni' },
       feeNote: (fee) => `+ ${fee} di quota di prenotazione, aggiunta come riga separata quando inserite il transfer nel carrello.`,
-      keyCardNote: (fee) => `Il prezzo include ${fee} per la key card (non dovuti per gli skipass gratuiti dei bambini).`,
+      keyCardNote: (fee) => `Il prezzo include la key card da ${fee}. I bambini sotto gli 8 anni e gli over 80 pagano solo la key card.`,
       passDobHints: {
         'Senior (>65)': 'Nato/a prima del 31/05/1962',
         'Young (U24)': 'Nato/a dopo il 31/10/2002',
         'Junior (U17)': 'Nato/a dopo il 31/10/2010',
-        'Child (U8)': 'Nato/a dopo il 31/10/2018'
+        'Child (U8)': 'Nato/a dopo il 31/10/2018',
+        'Over 80': 'Nato/a prima del 01/11/1946'
       },
       passFirstSkiDayRequired: 'Scegliete il primo giorno di sci.',
       errBasketEmpty: 'Il carrello è vuoto.',

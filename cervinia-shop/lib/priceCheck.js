@@ -144,21 +144,16 @@ function pricePass(pricing, id) {
   if (!m) return null;
   const tierIndex = Number(m[1]);
   const days = Number(m[2]);
-  const free = Boolean(m[3]);
   const firstSkiDay = m[4] ? cleanDate(m[4]) : '';
   if (m[4] && (!firstSkiDay || firstSkiDay < PASS_SEASON_START || firstSkiDay > PASS_SEASON_END)) return null;
   const tierLabel = pricing.liftPasses.tiers[tierIndex];
   if (!tierLabel) return null;
 
-  let unitPrice;
-  if (free) {
-    unitPrice = 0;
-  } else {
-    const row = pricing.liftPasses.pricesByDays[String(days)];
-    const base = row ? row[tierIndex] : null;
-    if (base == null) return null;
-    unitPrice = base + PASS_SURCHARGE;
-  }
+  // Legacy child passes may include "-free". Only the rate sheet sets the fare.
+  const base = pricing.liftPasses.pricesByDays[String(days)]?.[tierIndex];
+  if (base == null || (m[3] && base !== 0)) return null;
+  const free = base === 0;
+  const unitPrice = base + PASS_SURCHARGE;
   return { unitPrice, name: (P) => P.names.pass(P.d(tierLabel), P.days(days), free, firstSkiDay, P.fmtDate) };
 }
 
