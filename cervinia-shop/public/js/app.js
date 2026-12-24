@@ -185,7 +185,9 @@
       Object.entries(liftPasses.pricesByDays).map(([day, values]) => [day, ...values.map(v => v + PASS_KEY_CARD_FEE)]));
     const ages = append(passes, 'ul');
     for (const tier of liftPasses.tiers) {
-      if (U.passDobHints[tier]) append(ages, 'li', d(tier) + ' · ' + U.passDobHints[tier]);
+      if (!U.passDobHints[tier]) continue;
+      const label = tier === 'Over 80' ? 'Super Senior' : d(tier).split(' (')[0];
+      append(ages, 'li', label + ' · ' + U.passDobHints[tier]);
     }
     append(passes, 'p', d(liftPasses.notes));
 
