@@ -174,7 +174,7 @@ function priceLesson(pricing, id) {
   if (groupMatch) {
     const [, groupId, discipline, level, legacyDiscipline, legacyLevel] = groupMatch;
     const group = pricing.lessons.group.find((entry) => entry.id === groupId);
-    if (!group || (discipline && discipline !== group.discipline)) return null;
+    if (!group) return null;
     return { unitPrice: group.price, name: (P) => P.names.lessonSelection(
       P.d(group.label), discipline || legacyDiscipline, level || legacyLevel, P.ui.lessonChoices
     ) };

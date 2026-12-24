@@ -931,14 +931,14 @@
     "group": [
       {
         "id": "group-5day",
-        "label": "5 days Adults / Children",
-        "discipline": "ski",
+        "label": "Group Lesson — 5 Days (Mon–Fri 10:00–12:30)",
+        "days": 5,
         "price": 270
       },
       {
         "id": "group-3day",
-        "label": "3 days Snowboarding",
-        "discipline": "snowboard",
+        "label": "Group Lesson — 3 Days (Mon–Fri 10:00–12:30)",
+        "days": 3,
         "price": 195
       }
     ]

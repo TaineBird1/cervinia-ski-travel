@@ -419,7 +419,6 @@
     const disciplineButtons = document.getElementById('lessonDisciplineBtns');
     buildButtons(disciplineButtons, disciplines.map((key) => U.lessonChoices[key]), 0, (index) => {
       discipline = disciplines[index];
-      renderGroupOptions();
       updateLessonPrice();
       disciplineButtons.querySelectorAll('button').forEach((button, i) => {
         button.setAttribute('aria-pressed', String(i === index));
@@ -454,15 +453,12 @@
       updateLessonPrice();
     });
 
-    function renderGroupOptions() {
-      const options = state.pricing.lessons.group.filter((group) => group.discipline === discipline);
-      state.lesson.groupId = options[0]?.id;
-      buildButtons(document.getElementById('lessonGroupOptionBtns'), options.map((group) => d(group.label)), 0, (i) => {
-        state.lesson.groupId = options[i].id;
-        updateLessonPrice();
-      });
-    }
-    renderGroupOptions();
+    const options = state.pricing.lessons.group;
+    state.lesson.groupId = options[0].id;
+    buildButtons(document.getElementById('lessonGroupOptionBtns'), options.map(groupRateLabel), 0, (i) => {
+      state.lesson.groupId = options[i].id;
+      updateLessonPrice();
+    });
 
     setupStepper(
       document.getElementById('lessonGroupGuestsStepper'),
@@ -498,6 +494,10 @@
 
   function currentPrivateLessonPrice() {
     return state.pricing.lessons.private.rates[state.lesson.people]?.[state.lesson.duration];
+  }
+
+  function groupRateLabel(group) {
+    return U.groupRate(group.days, fmt(group.price));
   }
 
   function currentGroupLessonPrice() {
@@ -1043,6 +1043,9 @@
       if (window.CTS_TRANSFERS) window.CTS_TRANSFERS.refresh();
       updateEquipPrice();
       updatePassPrice();
+      document.querySelectorAll('#lessonGroupOptionBtns button').forEach((button, i) => {
+        button.textContent = groupRateLabel(state.pricing.lessons.group[i]);
+      });
       updateLessonPrice();
     }
     if (state.hotels) updateHotelPrice();
