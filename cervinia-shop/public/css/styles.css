@@ -480,17 +480,9 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
 #transfers .tx-cards{display:grid; grid-template-columns:1.15fr 1fr; gap:22px; align-items:stretch;}
 #transfers .tx-card{
   position:relative; display:flex; flex-direction:column; gap:10px; padding:30px; border-radius:1.25rem;
-  background:var(--tx-paper); color:var(--tx-title); border:2px solid transparent;
+  background:var(--tx-paper); color:var(--tx-title); border:2px solid var(--tx-alpen);
   box-shadow:0 20px 45px -20px rgba(14,26,43,.5);
 }
-#transfers .tx-card--shared{
-  border-color:var(--tx-alpen);
-  box-shadow:0 30px 70px -25px rgba(225,86,122,.55), 0 0 0 4px rgba(225,86,122,.14);
-}
-#transfers .tx-card--shared::before{
-  content:""; position:absolute; left:28px; right:28px; top:-2px; height:5px; border-radius:0 0 6px 6px; background:var(--tx-grad);
-}
-#transfers .tx-card--off{border-style:dashed; box-shadow:0 20px 45px -25px rgba(14,26,43,.5);}
 #transfers .tx-card.is-selected{outline:3px solid var(--tx-navy); outline-offset:3px;}
 #transfers .tx-kicker{font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--tx-accent);}
 #transfers .tx-card-name{font-family:var(--tx-head); font-weight:500; font-size:24px; line-height:1.2; margin:0; color:var(--tx-title);}
@@ -500,7 +492,7 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
   font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
 }
 #transfers .tx-pricebox{margin:6px 0 4px;}
-#transfers .tx-price{font-family:var(--tx-head); font-weight:500; font-size:clamp(40px,5vw,54px); line-height:1.05; letter-spacing:-.01em; color:var(--tx-title);}
+#transfers .tx-price{font-family:var(--tx-head); font-weight:500; font-size:clamp(30px,3.5vw,36px); line-height:1.05; letter-spacing:-.01em; color:var(--tx-title);}
 #transfers .tx-allin{margin:4px 0 0; font-weight:700; font-size:14px; color:var(--tx-title);}
 #transfers .tx-break{margin:2px 0 0; font-size:13px; color:var(--tx-body);}
 #transfers .tx-times{padding:14px 16px; border-radius:.875rem; background:rgba(15,30,61,.07);}
