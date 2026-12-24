@@ -255,6 +255,13 @@
       remove: 'Remove',
       fxNote: (cur, eur) => `${cur} shown for reference — your quote will be confirmed in euros (${eur} total).`,
       completeTrip: 'Complete your trip',
+      guide: {
+        hire: 'Equipment hire', days: 'Days', set: 'Skis or snowboard with boots',
+        skis: 'Skis or snowboard only', boots: 'Ski or snowboard boots',
+        passes: 'Ski lift passes', passCaption: 'Consecutive days · Price per person including keycard',
+        lessons: 'Ski and snowboard lessons', group: 'Group lessons', person: 'Per person',
+        private: 'Private lessons · Total for your group', people: 'People'
+      },
       equipCategories: ['Skis & Boots', 'Snowboard & Boots', 'Skis', 'Snowboard', 'Ski Boots', 'Snowboard Boots'],
       helmet: 'Helmet', equipHelmets: ['Adult', 'Junior (U12)'],
       groupRate: (days, price) => `${days} days · ${price} per person`,
@@ -412,6 +419,13 @@
       remove: 'Rimuovi',
       fxNote: (cur, eur) => `Importi in ${cur} mostrati solo a titolo indicativo: il vostro preventivo sarà confermato in euro (totale ${eur}).`,
       completeTrip: 'Completate il vostro viaggio',
+      guide: {
+        hire: 'Noleggio attrezzatura', days: 'Giorni', set: 'Sci o snowboard con scarponi',
+        skis: 'Solo sci o snowboard', boots: 'Scarponi da sci o snowboard',
+        passes: 'Skipass', passCaption: 'Giorni consecutivi · Prezzo a persona con key card inclusa',
+        lessons: 'Lezioni di sci e snowboard', group: 'Lezioni di gruppo', person: 'A persona',
+        private: 'Lezioni private · Totale per il gruppo', people: 'Persone'
+      },
       equipCategories: ['Sci e scarponi', 'Snowboard e scarponi', 'Sci', 'Snowboard', 'Scarponi da sci', 'Scarponi da snowboard'],
       helmet: 'Casco', equipHelmets: ['Adulto', 'Junior (U12)'],
       groupRate: (days, price) => `${days} giorni · ${price} a persona`,

@@ -143,8 +143,13 @@
 
   <section class="cat-section" id="equipment">
     <div class="wrap">
-      <h2>Equipment Hire</h2>
-      <p class="section-sub">Discounted ski &amp; snowboard hire, priced by number of days.</p>
+      <div class="equipment-heading">
+        <div>
+          <h2>Equipment Hire</h2>
+          <p class="section-sub">Discounted ski &amp; snowboard hire, priced by number of days.</p>
+        </div>
+        <button type="button" id="seeHirePrices" class="tx-btn tx-btn--accent" aria-controls="rateGuide" hidden>See prices</button>
+      </div>
 
       <div class="config-group">
         <label class="config-label">Category</label>
@@ -274,6 +279,10 @@
     </div>
   </section>
 
+  <section id="rateGuide" class="wrap" aria-labelledby="rateTitle" hidden>
+    <button type="button" id="rateBack" hidden>← Back</button>
+    <h2 id="rateTitle">2026/27 price guide · EUR</h2>
+  </section>
 </main>
 
 <!-- BASKET DRAWER -->

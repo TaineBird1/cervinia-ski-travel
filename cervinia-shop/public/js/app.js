@@ -104,6 +104,7 @@
       initEquipment();
       initPasses();
       initLessons();
+      renderRateGuide();
       renderBasket();
     })
     .catch(() => {
@@ -127,6 +128,95 @@
     });
 
   // ---------- helpers ----------
+  function renderRateGuide() {
+    const guide = document.getElementById('rateGuide');
+    const { equipment, liftPasses, lessons } = state.pricing;
+    const copy = U.guide;
+    const money = new Intl.NumberFormat(L.code === 'it' ? 'it-IT' : 'en-IE', {
+      style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+    function append(parent, tag, text) {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+    function panel(title) {
+      const section = append(guide, 'details');
+      append(section, 'summary', title);
+      return section;
+    }
+    function table(parent, title, columns, rows) {
+      const box = append(parent, 'div');
+      box.tabIndex = 0;
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', title);
+      const grid = append(box, 'table');
+      append(grid, 'caption', title);
+      const header = append(append(grid, 'thead'), 'tr');
+      columns.forEach(label => { append(header, 'th', label).scope = 'col'; });
+      const body = append(grid, 'tbody');
+      for (const [label, ...rates] of rows) {
+        const row = append(body, 'tr');
+        append(row, 'th', label).scope = 'row';
+        rates.forEach(price => append(row, 'td', money.format(price)));
+      }
+    }
+
+    const hire = panel(copy.hire);
+    const tiers = equipment.data['Skis and Poles'].items;
+    for (const [category, title] of [
+      ['Ski Set - Skis, Boots & Poles', copy.set],
+      ['Skis and Poles', copy.skis],
+      ['Ski Boots', copy.boots],
+      ['Ski Accessories', U.helmet]
+    ]) {
+      const group = equipment.data[category];
+      const helmets = category === 'Ski Accessories';
+      const labels = helmets ? ['Helmet (Adult)', 'Helmet (Junior)'] : tiers;
+      const indices = labels.map(item => group.items.indexOf(item));
+      table(hire, title, [copy.days, ...(helmets ? U.equipHelmets : tiers.map(d))],
+        Object.entries(group.pricesByDays).map(([day, values]) => [day, ...indices.map(i => values[i])]));
+    }
+
+    const passes = panel(copy.passes);
+    append(passes, 'p', U.keyCardNote(money.format(PASS_KEY_CARD_FEE)));
+    table(passes, copy.passCaption, [copy.days, ...liftPasses.tiers.map(d)],
+      Object.entries(liftPasses.pricesByDays).map(([day, values]) => [day, ...values.map(v => v + PASS_KEY_CARD_FEE)]));
+    const ages = append(passes, 'ul');
+    for (const tier of liftPasses.tiers) {
+      if (U.passDobHints[tier]) append(ages, 'li', d(tier) + ' · ' + U.passDobHints[tier]);
+    }
+    append(passes, 'p', d(liftPasses.notes));
+
+    const school = panel(copy.lessons);
+    append(school, 'p', document.getElementById('groupSchedule').textContent);
+    table(school, copy.group, [copy.days, copy.person],
+      lessons.group.map(g => [g.days, g.price]));
+    const priv = lessons.private;
+    table(school, copy.private, [copy.people, ...priv.durations.map(d)],
+      priv.peopleOptions.map(n => [n, ...priv.durations.map(duration => priv.rates[n][duration])]));
+    const seePrices = document.getElementById('seeHirePrices');
+    const back = document.getElementById('rateBack');
+    let returnY;
+    const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    seePrices.addEventListener('click', () => {
+      returnY = window.scrollY;
+      guide.style.setProperty('--guide-offset', (document.querySelector('header').offsetHeight + 12) + 'px');
+      hire.open = true;
+      back.hidden = false;
+      back.focus({ preventScroll: true });
+      guide.scrollIntoView({ behavior: motion(), block: 'start' });
+    });
+    back.addEventListener('click', () => {
+      seePrices.focus({ preventScroll: true });
+      back.hidden = true;
+      window.scrollTo({ top: returnY, behavior: motion() });
+    });
+    seePrices.hidden = false;
+    guide.hidden = false;
+  }
+
   function buildButtons(container, labels, activeIndex, onClick) {
     container.innerHTML = '';
     labels.forEach((label, i) => {

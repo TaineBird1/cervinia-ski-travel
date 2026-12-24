@@ -321,8 +321,6 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
   --tx-paper:#e4ebf5; --tx-title:#0f1e3d; --tx-body:#3b4a68; --tx-accent:#9a6713;
   --tx-line:rgba(15,30,61,.16); --tx-gold:#d9a653; --tx-ice:#7fa8c9;
   --tx-alpen:#e1567a; --tx-alpen-deep:#b8365a; --tx-navy:#16273d;
-  --tx-grad:linear-gradient(135deg,#c4406a 0%,#b8365a 100%);
-  --tx-head:"Fraunces",ui-serif,Georgia,serif;
   --tx-sans:"Public Sans",ui-sans-serif,system-ui,sans-serif;
   font-family:var(--tx-sans);
   padding:88px 0 96px;
@@ -348,14 +346,18 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
 #transfers .tx-loading{color:rgba(247,249,251,.62);}
 
 /* shared buttons */
-#transfers .tx-btn{
+#transfers, #seeHirePrices{
+  --tx-grad:linear-gradient(135deg,#c4406a 0%,#b8365a 100%);
+  --tx-head:"Fraunces",ui-serif,Georgia,serif;
+}
+:is(#transfers, #equipment) .tx-btn{
   font-family:var(--tx-head); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center;
   gap:8px; padding:15px 28px; border-radius:999px; border:2px solid transparent; transition:all .2s ease; cursor:pointer;
 }
 #transfers .tx-btn--wide{width:100%;}
 #transfers a.tx-btn{text-decoration:none;}
-#transfers .tx-btn--accent{background:var(--tx-grad); color:#fff; box-shadow:0 12px 28px -10px rgba(184,54,90,.6);}
-#transfers .tx-btn--accent:hover:not(:disabled){box-shadow:0 16px 36px -10px rgba(184,54,90,.75); transform:translateY(-2px);}
+:is(#transfers, #equipment) .tx-btn--accent{background:var(--tx-grad); color:#fff; box-shadow:0 12px 28px -10px rgba(184,54,90,.6);}
+:is(#transfers, #equipment) .tx-btn--accent:hover:not(:disabled){box-shadow:0 16px 36px -10px rgba(184,54,90,.75); transform:translateY(-2px);}
 #transfers .tx-btn--ghost{background:#fff; color:var(--tx-navy); border-color:var(--tx-line);}
 #transfers .tx-btn--ghost:hover:not(:disabled){border-color:var(--tx-navy); transform:translateY(-2px);}
 #transfers .tx-btn:disabled{opacity:.55; cursor:not-allowed; transform:none;}
@@ -545,8 +547,38 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
   #transfers .tx-spot-table{grid-template-columns:1fr;}
   #transfers .tx-seg{display:flex;}
   #transfers .tx-seg button{flex:1; padding:12px 8px;}
-  #transfers .tx-btn{padding:15px 22px;}
+  :is(#transfers, #equipment) .tx-btn{padding:15px 22px;}
 }
 @media (prefers-reduced-motion:reduce){
   #transfers *{transition:none !important;}
+}
+
+/* Shop price guide */
+#rateGuide{padding-block:32px 48px;scroll-margin-top:var(--guide-offset,90px)}
+#rateGuide h2{margin-bottom:20px}
+#rateGuide details{background:var(--bg-alt);border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:0 clamp(14px,3vw,26px)}
+#rateGuide summary{cursor:pointer;font-size:1.12rem;font-weight:700;padding:18px 0}
+#rateGuide summary::marker{color:var(--blue)}
+#rateGuide p,#rateGuide ul{margin:0 0 18px;line-height:1.6}
+#rateGuide ul{padding-left:20px}
+#rateGuide [role=region]{overflow-x:auto;border-radius:12px;margin-bottom:20px}
+#rateGuide table{width:100%;border-spacing:0;font-size:.94rem;font-variant-numeric:tabular-nums;color:var(--card-title)}
+#rateGuide caption{text-align:left;background:var(--accent);color:white;font-weight:700;padding:12px 14px}
+#rateGuide th,#rateGuide td{text-align:right;padding:10px 14px;background:white}
+#rateGuide th:first-child{position:sticky;left:0;text-align:left}
+#rateGuide thead th{background:var(--card)}
+#rateGuide tbody tr:nth-child(even)>*{background:#eff4fa}
+#rateGuide tbody tr:hover>*{background:#d7eaff}
+
+.equipment-heading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.equipment-heading .section-sub{margin:0}
+#equipment #seeHirePrices[hidden]{display:none}
+#seeHirePrices{flex:none}
+#rateBack{position:sticky;top:var(--guide-offset,90px);float:right;z-index:2;border:1px solid var(--blue);border-radius:999px;background:var(--card);color:var(--card-title);padding:12px 18px;font-weight:700;cursor:pointer}
+#rateGuide h2{margin-right:112px}
+@media(max-width:640px){
+  .equipment-heading{flex-direction:column;align-items:flex-start}
+  #rateGuide h2{font-size:1.2rem}
+
+
 }
