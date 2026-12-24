@@ -198,24 +198,29 @@
     const priv = lessons.private;
     table(school, copy.private, [copy.people, ...priv.durations.map(d)],
       priv.peopleOptions.map(n => [n, ...priv.durations.map(duration => priv.rates[n][duration])]));
-    const seePrices = document.getElementById('seeHirePrices');
+    const panels = { seeHirePrices: hire, seePassPrices: passes, seeLessonPrices: school };
+    let trigger;
     const back = document.getElementById('rateBack');
     let returnY;
     const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    seePrices.addEventListener('click', () => {
-      returnY = window.scrollY;
-      guide.style.setProperty('--guide-offset', (document.querySelector('header').offsetHeight + 12) + 'px');
-      hire.open = true;
-      back.hidden = false;
-      back.focus({ preventScroll: true });
-      guide.scrollIntoView({ behavior: motion(), block: 'start' });
-    });
+    for (const [id, target] of Object.entries(panels)) {
+      const button = document.getElementById(id);
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        trigger = button;
+        returnY = window.scrollY;
+        guide.style.setProperty('--guide-offset', (document.querySelector('header').offsetHeight + 12) + 'px');
+        for (const panel of Object.values(panels)) panel.open = panel === target;
+        back.hidden = false;
+        back.focus({ preventScroll: true });
+        guide.scrollIntoView({ behavior: motion(), block: 'start' });
+      });
+    }
     back.addEventListener('click', () => {
-      seePrices.focus({ preventScroll: true });
+      trigger.focus({ preventScroll: true });
       back.hidden = true;
       window.scrollTo({ top: returnY, behavior: motion() });
     });
-    seePrices.hidden = false;
     guide.hidden = false;
   }
 

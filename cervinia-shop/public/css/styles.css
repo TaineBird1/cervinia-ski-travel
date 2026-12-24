@@ -346,18 +346,18 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
 #transfers .tx-loading{color:rgba(247,249,251,.62);}
 
 /* shared buttons */
-#transfers, #seeHirePrices{
+#transfers, .price-heading .tx-btn{
   --tx-grad:linear-gradient(135deg,#c4406a 0%,#b8365a 100%);
   --tx-head:"Fraunces",ui-serif,Georgia,serif;
 }
-:is(#transfers, #equipment) .tx-btn{
+:is(#transfers, .price-heading) .tx-btn:not([hidden]){
   font-family:var(--tx-head); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center;
   gap:8px; padding:15px 28px; border-radius:999px; border:2px solid transparent; transition:all .2s ease; cursor:pointer;
 }
 #transfers .tx-btn--wide{width:100%;}
 #transfers a.tx-btn{text-decoration:none;}
-:is(#transfers, #equipment) .tx-btn--accent{background:var(--tx-grad); color:#fff; box-shadow:0 12px 28px -10px rgba(184,54,90,.6);}
-:is(#transfers, #equipment) .tx-btn--accent:hover:not(:disabled){box-shadow:0 16px 36px -10px rgba(184,54,90,.75); transform:translateY(-2px);}
+:is(#transfers, .price-heading) .tx-btn--accent{background:var(--tx-grad); color:#fff; box-shadow:0 12px 28px -10px rgba(184,54,90,.6);}
+:is(#transfers, .price-heading) .tx-btn--accent:hover:not(:disabled){box-shadow:0 16px 36px -10px rgba(184,54,90,.75); transform:translateY(-2px);}
 #transfers .tx-btn--ghost{background:#fff; color:var(--tx-navy); border-color:var(--tx-line);}
 #transfers .tx-btn--ghost:hover:not(:disabled){border-color:var(--tx-navy); transform:translateY(-2px);}
 #transfers .tx-btn:disabled{opacity:.55; cursor:not-allowed; transform:none;}
@@ -547,7 +547,7 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
   #transfers .tx-spot-table{grid-template-columns:1fr;}
   #transfers .tx-seg{display:flex;}
   #transfers .tx-seg button{flex:1; padding:12px 8px;}
-  :is(#transfers, #equipment) .tx-btn{padding:15px 22px;}
+  :is(#transfers, .price-heading) .tx-btn:not([hidden]){padding:15px 22px;}
 }
 @media (prefers-reduced-motion:reduce){
   #transfers *{transition:none !important;}
@@ -570,14 +570,14 @@ footer{background:var(--ink-dark); color:#b7cbd8; padding:26px 0; margin-top:20p
 #rateGuide tbody tr:nth-child(even)>*{background:#eff4fa}
 #rateGuide tbody tr:hover>*{background:#d7eaff}
 
-.equipment-heading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
-.equipment-heading .section-sub{margin:0}
-#equipment #seeHirePrices[hidden]{display:none}
-#seeHirePrices{flex:none}
+.price-heading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.price-heading .section-sub{margin:0}
+.price-heading .tx-btn[hidden]{display:none}
+.price-heading .tx-btn{flex:none}
 #rateBack{position:sticky;top:var(--guide-offset,90px);float:right;z-index:2;border:1px solid var(--blue);border-radius:999px;background:var(--card);color:var(--card-title);padding:12px 18px;font-weight:700;cursor:pointer}
 #rateGuide h2{margin-right:112px}
 @media(max-width:640px){
-  .equipment-heading{flex-direction:column;align-items:flex-start}
+  .price-heading{flex-direction:column;align-items:flex-start}
   #rateGuide h2{font-size:1.2rem}
 
 
