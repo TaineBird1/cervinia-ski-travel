@@ -195,8 +195,17 @@
       selectEquipment('Ski Accessories', accessories.items.indexOf(item), categoryButtons);
     });
 
+    helmetButtons.querySelectorAll('button').forEach((button) => {
+      const [title, hint] = button.textContent.split(' (');
+      button.classList.add('opt-btn-stacked');
+      button.textContent = title;
+      const subtitle = document.createElement('span');
+      subtitle.className = 'opt-btn-hint';
+      subtitle.textContent = hint.slice(0, -1);
+      button.appendChild(subtitle);
+    });
+
     const firstSkiDay = document.getElementById('equipFirstSkiDay');
-    document.getElementById('equipFirstSkiDayHint').textContent = U.passFirstSkiDayRequired;
     firstSkiDay.addEventListener('change', updateEquipPrice);
 
     renderEquipItems();
@@ -213,7 +222,7 @@
 
     document.getElementById('equipAddBtn').addEventListener('click', () => {
       const price = currentEquipPrice();
-      if (price == null || !isPassSeasonDate(firstSkiDay.value)) return;
+      if (price == null || !firstSkiDay.reportValidity() || !isPassSeasonDate(firstSkiDay.value)) return;
       const cat = state.pricing.equipment.categories[state.equip.catIndex];
       const item = state.pricing.equipment.data[cat].items[state.equip.itemIndex];
       addToBasket({
@@ -262,15 +271,13 @@
     const price = currentEquipPrice();
     const addBtn = document.getElementById('equipAddBtn');
     const note = document.getElementById('equipUnavailable');
-    const hasDate = isPassSeasonDate(document.getElementById('equipFirstSkiDay').value);
-    document.getElementById('equipFirstSkiDayHint').hidden = hasDate;
     if (price == null) {
       document.getElementById('equipPrice').textContent = '—';
       addBtn.disabled = true;
       note.style.display = 'block';
     } else {
       document.getElementById('equipPrice').textContent = fmt(price * state.equip.people);
-      addBtn.disabled = !hasDate;
+      addBtn.disabled = false;
       note.style.display = 'none';
     }
   }

@@ -144,9 +144,8 @@
   <section class="cat-section" id="equipment">
     <div class="wrap">
       <h2>Noleggio attrezzatura</h2>
-      <p class="section-sub">Noleggio scontato di sci e snowboard, con prezzi in base ai giorni di noleggio: listino 2026/27.</p>
+      <p class="section-sub">Noleggio scontato di sci e snowboard, con prezzi in base ai giorni di noleggio.</p>
 
-      <p class="tiny-note">Non serve conferma per skipass o noleggio attrezzatura.</p>
       <div class="config-group">
         <label class="config-label">Categoria</label>
         <div class="btn-group" id="equipCategoryBtns"></div>
@@ -157,13 +156,12 @@
         <div class="btn-group" id="equipItemBtns"></div>
       </div>
       <div class="config-group">
-        <label class="config-label">Numero di giorni</label>
-        <div class="btn-group" id="equipDaysBtns"></div>
-      </div>
-      <div class="config-group">
         <label class="config-label" for="equipFirstSkiDay">Primo giorno di sci</label>
         <input type="date" class="text-input pass-date-input" id="equipFirstSkiDay" min="2026-10-24" max="2027-05-02" required>
-        <p class="tiny-note" id="equipFirstSkiDayHint"></p>
+      </div>
+      <div class="config-group">
+        <label class="config-label">Numero di giorni</label>
+        <div class="btn-group" id="equipDaysBtns"></div>
       </div>
       <div class="config-group">
         <label class="config-label">Numero di persone</label>
@@ -188,7 +186,6 @@
       <h2>Skipass</h2>
       <p class="section-sub" id="passSeasonNote">Skipass locale versante italiano: Breuil-Cervinia e Valtournenche.</p>
 
-      <p class="tiny-note">Non serve conferma per skipass o noleggio attrezzatura.</p>
       <div class="config-group">
         <label class="config-label">Titolare dello skipass</label>
         <div class="btn-group" id="passTierBtns"></div>
@@ -202,7 +199,6 @@
       <div class="config-group">
         <label class="config-label" for="passFirstSkiDay">Primo giorno di sci</label>
         <input type="date" class="text-input pass-date-input" id="passFirstSkiDay" min="2026-10-24" max="2027-05-02">
-        <p class="tiny-note" id="passFirstSkiDayHint">Scegliete il primo giorno di utilizzo di questo skipass.</p>
         <p class="unavailable-note" id="passFirstSkiDayRequired">Scegliete il primo giorno di sci.</p>
       </div>
       <div class="config-group">
