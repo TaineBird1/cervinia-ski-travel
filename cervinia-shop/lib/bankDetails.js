@@ -2,7 +2,7 @@
 // email and the enquiry-sent page. One place to change them. The account name
 // must be written exactly as the bank holds it.
 const BANK = {
-  accountName: process.env.BANK_ACCOUNT_NAME || 'Cervinia T Services',
+  accountName: process.env.BANK_ACCOUNT_NAME || 'A F Gatonby',
   bankName: process.env.BANK_NAME || 'Unicredit Banca',
   bankAddress: process.env.BANK_ADDRESS || 'Via Carrel 37, Breuil-Cervinia (AO)',
   accountNumber: process.env.BANK_ACCOUNT_NUMBER || '000041158078',
