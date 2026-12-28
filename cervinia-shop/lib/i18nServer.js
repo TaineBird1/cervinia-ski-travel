@@ -16,7 +16,7 @@ const en = {
     total: 'Total',
     subTotal: 'Sub-total',
     estimatedTotal: 'Estimated Total',
-    noPayment: 'NO PAYMENT TAKEN — QUOTE ONLY',
+    noPayment: 'Payment Options | Click on PayPal for a Secure Card Payment Option below or EFT',
     bankOnPage2: 'Payment options are on page 2. Wait for confirmation before paying for accommodation, transfers or lessons.',
     thanks: "Thank you for your enquiry with Cervinia Travel Services — we don't just go there, we are there.",
     whatsapp: (n) => `Cervinia Travel Services WhatsApp: ${n}`,
