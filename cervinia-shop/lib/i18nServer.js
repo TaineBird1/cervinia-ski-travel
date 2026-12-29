@@ -5,7 +5,7 @@ const en = {
   code: 'en',
   dateLocale: 'en-GB',
   pdf: {
-    quoteRequest: 'Quote Request',
+    quoteRequest: 'Quote',
     date: 'Date:',
     enquiryRef: 'Enquiry Ref:',
     status: 'Status:',
