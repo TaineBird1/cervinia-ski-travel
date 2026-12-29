@@ -1,6 +1,8 @@
 // Customer-facing wording for the quote PDF and the emails the customer receives,
 // in English (the original text) and Italian. Messages to the business itself stay
 // in English. Shop screen text and line names live in public/js/i18n.js.
+const accommodationNote = 'The Accommodation requested is available at the time of this quotation, but can only be confirmed after receipt of payment into our Bank Account.';
+
 const en = {
   code: 'en',
   dateLocale: 'en-GB',
@@ -17,7 +19,7 @@ const en = {
     subTotal: 'Sub-total',
     estimatedTotal: 'Estimated Total',
     noPayment: 'Payment Options | Click on PayPal for a Secure Card Payment Option below or EFT',
-    bankOnPage2: 'Payment options are on page 2. Wait for confirmation before paying for accommodation, transfers or lessons.',
+    bankOnPage2: `Payment options are on page 2. ${accommodationNote}`,
     thanks: "Thank you for your enquiry with Cervinia Travel Services — we don't just go there, we are there.",
     whatsapp: (n) => `Cervinia Travel Services WhatsApp: ${n}`,
     web: (w) => `Web: ${w}`,
@@ -25,9 +27,9 @@ const en = {
     email: (e) => `Email: ${e}`,
     bankTitle: 'Pay by direct bank transfer',
     bankLabels: { accountName: 'Account name', bank: 'Bank', account: 'Account (Conto)', iban: 'IBAN', bic: 'BIC / SWIFT', reference: 'Payment reference' },
-    bankNote: (total) => `Bank transfer: pay exactly ${total} — no extra fee. Wait for confirmation before paying for accommodation, transfers or lessons. Use the account name exactly as shown and quote the payment reference.`,
+    bankNote: (total) => `Bank transfer: pay exactly ${total} — no extra fee. ${accommodationNote} Use the account name exactly as shown and quote the payment reference.`,
     paypalTitle: 'Pay by PayPal',
-    paypalText: ({ amount, fee, pct, total }) => `You can pay ${amount} with PayPal. Wait for confirmation before paying for accommodation, transfers or lessons. This includes a ${pct}% addition (${fee}) to cover PayPal's fee; paying by bank transfer is exactly ${total}, with no extra. Choose "Goods and services" and put your enquiry reference in the note.`,
+    paypalText: ({ amount, fee, pct, total }) => `You can pay ${amount} with PayPal. ${accommodationNote} This includes a ${pct}% addition (${fee}) to cover PayPal's fee; paying by bank transfer is exactly ${total}, with no extra. Choose "Goods and services" and put your enquiry reference in the note.`,
     paypalLink: 'Pay with PayPal',
     exclTitle: 'Package Cost EXCLUSIONS:',
     exclIntro: 'The following are NOT included in the package price unless specifically stated otherwise.',
@@ -68,9 +70,9 @@ const en = {
       intro: `Thanks for your enquiry with Cervinia Travel Services! Here's a copy of your requested itinerary, totalling €${total}.`,
       estimate: 'This is a price estimate based on current rates — no payment has been taken. We will confirm availability for accommodation, transfers and lessons within 24 hours. Ski passes and equipment hire need no confirmation.',
       bankIntro: 'Paying by bank transfer.',
-      bankIntroRest: (total) => ` Pay exactly ${total}, with no extra fee. Wait for confirmation before paying for accommodation, transfers or lessons.`,
+      bankIntroRest: (total) => ` Pay exactly ${total}, with no extra fee. ${accommodationNote}`,
       paypalIntro: 'Paying by PayPal.',
-      paypalRest: (pct, fee) => ` You can pay with PayPal. Wait for confirmation before paying for accommodation, transfers or lessons. PayPal payments include a ${pct}% addition (${fee}) to cover PayPal's fee; the bank transfer below is the exact quote amount with no extra. Choose "Goods and services" and put your reference in the note:`,
+      paypalRest: (pct, fee) => ` You can pay with PayPal. ${accommodationNote} PayPal payments include a ${pct}% addition (${fee}) to cover PayPal's fee; the bank transfer below is the exact quote amount with no extra. Choose "Goods and services" and put your reference in the note:`,
       paypalLink: (amount) => `Pay €${amount} with PayPal`,
       attached: 'Your quote is attached to this email.',
       questions: 'Questions in the meantime? WhatsApp us any time:',
