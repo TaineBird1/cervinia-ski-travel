@@ -9,7 +9,7 @@ const en = {
     date: 'Date:',
     enquiryRef: 'Enquiry Ref:',
     status: 'Status:',
-    awaiting: 'Awaiting Confirmation',
+    awaiting: 'Awaiting Payment',
     description: 'Description',
     qty: 'Qty',
     unitPrice: 'Unit Price',
