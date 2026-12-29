@@ -29,7 +29,7 @@ const en = {
     bankLabels: { accountName: 'Account name', bank: 'Bank', account: 'Account (Conto)', iban: 'IBAN', bic: 'BIC / SWIFT', reference: 'Payment reference' },
     bankNote: (total) => `Bank transfer: pay exactly ${total} — no extra fee. ${accommodationNote} Use the account name exactly as shown and quote the payment reference.`,
     paypalTitle: 'Pay by PayPal',
-    paypalText: ({ amount, fee, pct, total }) => `You can pay ${amount} with PayPal. ${accommodationNote} This includes a ${pct}% addition (${fee}) to cover PayPal's fee; paying by bank transfer is exactly ${total}, with no extra. Choose "Goods and services" and put your enquiry reference in the note.`,
+    paypalText: ({ amount, fee, pct, total }) => `You can pay ${amount} with PayPal. ${accommodationNote} This includes a ${pct}% credit card charge (${fee}) for payment via PayPal; paying by bank transfer is exactly ${total}, with no extra. Choose "Goods and services" and put your enquiry reference in the note.`,
     paypalLink: 'Pay with PayPal',
     exclTitle: 'Package Cost EXCLUSIONS:',
     exclIntro: 'The following are NOT included in the package price unless specifically stated otherwise.',
